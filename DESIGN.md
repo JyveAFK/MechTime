@@ -1,0 +1,192 @@
+# MechTime: design
+
+A first-person mech game. You sit in the cockpit of a dieselpunk junk mech, drop into a valley, jetpack into a fight, shoot and
+punch, jetpack out again, and haul home whatever you can salvage.
+
+How and in what order it gets built: [PLAN.md](PLAN.md).
+
+**How to read this:** everything under **Decided** is Jyve's (30 December 2026). Everything under **Suggested** is Claude's, and is not
+agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
+
+## The game in short
+
+**Decided**
+
+- First person, in the cockpit. Medium-paced arcade: mechs jog at a reasonable speed. Not anime-fast, not slow and lumbering
+  (slow heavy ones may come later, as enemies).
+- The rhythm of a fight: jetpack in, shoot and punch, jetpack out.
+- It is all about the salvage. Style: dieselpunk junk mechs.
+- Solo campaign first. Multiplayer later.
+
+**Suggested**
+
+- The test for every feature: does it make diving in, getting out, or hauling salvage home more interesting? If not, it waits.
+
+## A mission from start to end
+
+**Decided**
+
+1. You start in the mech, pull up the briefing, read it, accept, and hit launch.
+2. You are dropped into the valley from a carrier: a land carrier, a flying carrier or a rocket drop pod.
+3. You fight insects and enemy mechs to reach the goal.
+4. Missions are one of: reach a place, kill one particular enemy, kill a number of enemies, defend a place for some time, or fetch an item
+   and fight back to the extraction point.
+
+**Suggested**
+
+- Every type ends at an extraction point, and reaching the goal stirs up the valley. So the way back is always a fight, with salvage at stake.
+- The briefing shows on the cockpit's own screens, not on a menu over the picture.
+- A mission takes 10 to 15 minutes.
+
+## The mech
+
+**Decided**
+
+- Jetpack **fuel** and **energy** are two separate bars.
+- Fuel is limited. It comes back slowly on the ground, and drums and wrecks top it up. Certain places give a full refill before a big fight.
+- Energy is used by attacks and shields, and rebuilds by itself.
+- **Armour** is one simple bar; parts don't break off. Damage shows as decals on areas of the mech, with smoke and fire, and inside the
+  cockpit too.
+- Some mechs have four arms, others don't. One option is a red, scrap-built walker with two normal arms, plus two long yellow crane arms from
+  its back that end in fists of scrap.
+
+**Suggested**
+
+- A short hop or dash costs little fuel and a long flight empties the tank, so the jetpack is fun at any fuel level.
+- Landing on insects squashes them.
+- Some guns use ammunition instead of energy, so the choice of weapon changes how you use the bars.
+- Inside the cockpit: cracked glass at 60% armour, sparks at 40%, flickering screens and smoke at 20%.
+- Upgrades can be seen on the mech: bolted-on plates, and weapons taken from what you killed.
+
+### Controls
+
+**Decided:** mouse and keyboard, and gamepad, both from the start. Guns on the triggers, crane punches on the shoulder buttons.
+
+| | Gamepad | Mouse and keyboard |
+| --- | --- | --- |
+| Left and right gun (decided) | Left and right trigger | Left and right mouse button |
+| Left and right crane punch (decided) | Left and right shoulder button | Q and E |
+| Walk, and look or aim (suggested) | Left stick, right stick | WASD, mouse |
+| Jetpack: hold to fly (suggested) | A | Space |
+| Dash (suggested) | B | Shift |
+| Shield (suggested) | X | F |
+| Grab, tag or use (suggested) | Y | R |
+| Briefing and map screen (suggested) | View button | Tab |
+
+**Suggested**
+
+- The arms aim on their own and follow the crosshair a little late, while the cockpit and the view stay steady. It gives a feel of
+  weight, and VR needs it.
+- On a mech with two arms, the shoulder buttons punch with the arms that hold the guns.
+
+## Enemies
+
+**Decided:** alien insects and enemy mechs. They fight each other as well as you.
+
+**Suggested**
+
+- **Insects** come in swarms and punish standing still. They come from nests, which can be destroyed.
+- **Mechs** duel. They use cover, back off when hurt, and drop the best salvage.
+- You can lure one side into the other, and pick over what is left.
+
+## Salvage
+
+**Decided**
+
+| Size | How you get it |
+| --- | --- |
+| Small | Collected by itself |
+| Medium | You tag it, and a sky crane fetches it |
+| Big | You carry it with a crane arm, which costs you that punch |
+
+- The sky crane always gets away once it is loaded. The risk is in holding the spot until then.
+- Between missions, salvage pays for repairs, upgrades and weapon swaps.
+
+**Suggested**
+
+- The sky crane is loud and draws enemies for about 30 seconds. You get three tags per mission, so you have to choose.
+- Big parts count only when you bring them to extraction, and they make the jetpack burn more fuel.
+- A mech without crane arms can drag a big part, slowly, with both guns lowered.
+
+## When you lose
+
+**Decided:** at zero armour you eject, and the campaign goes on. You come back in a cheap backup mech; you never play on foot. Repairs are
+costly, but your own mech can be salvaged if you reach it quickly enough.
+
+**Suggested**
+
+- Enemies strip the wreck while you are away. A clock shows how long is left, and the repair gets dearer as it runs.
+- If you are too late, you may meet an enemy who carries your parts.
+- The backup mech is slow, ugly and barely armed. It has one crane arm, so that it can haul parts home. It is free, so you can never be stuck
+  without a mech.
+- Small scrap you had collected is kept. Big parts you were carrying lie where you fell.
+
+## The valley
+
+**Decided:** made with NoisyTerrain from a fixed seed. Several missions share one valley, so it can be tuned, and things are placed by hand in
+certain areas once the ground is made. It remembers what happened between missions if that costs little speed and storage.
+
+**Suggested**
+
+- Use NoisyTerrain's **canyons** as the valley: winding, dry, with stepped cliffs, which suits the wasteland look. Its default floor is
+  110 m wide, which is tight for a jetpack fight. Start with 400 to 600 m, and a stretch about 3 km long.
+- A mech is about 10 m tall and jogs at 14 m/s (50 km/h), so that stretch takes about three and a half minutes without a fight.
+- Each mission has its own drop point, so the same ground feels new.
+- What is remembered is a short list, not the ground: which nests are gone, and at most 40 big wrecks with their places. That is a few
+  kilobytes per campaign.
+- A replay mode with random seeds can come later.
+
+## Models and licences
+
+**Decided:** this repo is public. Licensed models stay on Jyve's computer and never go to GitHub. ModelOverride swaps them in.
+
+**Suggested**
+
+- Every model has a stable id, and a placeholder of simple shapes in the repo, so that the game runs for anyone.
+- No scene or script in the repo points at `user_models/` directly; they only use the ids.
+- Pictures in the repo and in pull requests show placeholders only.
+
+## Web or VR
+
+**Decided:** not chosen yet. No web export is made without asking Jyve first.
+
+These choices keep both open:
+
+| Choice | Why |
+| --- | --- |
+| The cockpit is a real 3D room at true size, and the gauges and briefing are screens in it | A flat overlay on the picture doesn't work in VR |
+| The game never shakes or turns the view by itself; the cockpit moves round it | It makes people sick in VR |
+| Forward+ on the desktop, but nothing that only Forward+ can do, such as volumetric fog or screen-space reflections | The web has only Compatibility. For VR, Godot's guide recommends Mobile on a PC and Compatibility on a headset of its own |
+| At most 8 decals on any one surface | That is the fixed limit for decals in Compatibility, which are new in Godot 4.8 |
+| No effects over the whole screen | Many don't work in VR |
+
+These would close something off, or cost work later:
+
+- **The view range on the web.** Compatibility's depth is less precise, and NoisyTerrain advises a near plane of about 3 m there. A cockpit is much
+  closer than that. The way out is a shorter view, which canyon walls help to hide, or drawing the cockpit separately. The second is hard in VR.
+- **Clouds from WebSDFCloud.** They are worked out for one camera, so they are not ready for two eyes. NoisyTerrain's own cloud ceiling is
+  part of the sky, so it is the safer choice.
+- **Threads on the web.** Without them NoisyTerrain builds land more slowly, so loading takes longer.
+
+None of the repos has been tested in VR.
+
+## Multiplayer, later
+
+**Decided:** it comes after the solo campaign.
+
+**Suggested**
+
+- Start with co-op for 2 to 4 players in the campaign's valley.
+- NoisyServer's live rooms can carry it: up to 8 players by default, and all it needs for a new game is a name in its settings. It only passes
+  messages on, so one player's computer has to run the enemies. That is fine between friends, but not safe against cheating in versus.
+- Two habits from the start make it easier: damage always goes through one place, and what a player presses is kept apart from what the mech does.
+
+## Questions for Jyve
+
+Claude goes with the suggestion unless Jyve says otherwise.
+
+1. **First version:** is the content in [PLAN.md](PLAN.md#version-one) right? I added small scrap to what we discussed, because the game is all about salvage.
+2. **The mech model:** are the arms and body of your model separate pieces, or one mesh with a skeleton? Separate pieces swap in most easily (see
+   [PLAN.md](PLAN.md#what-the-other-repos-give-us)).
+3. **Speed:** is a GTX 1070 at 1080p and 60 frames a second the target here too, as for NoisyTerrain's ground?
+4. **The punch:** does it use energy? I suggest that it doesn't, so that you can always do something with both bars empty.
