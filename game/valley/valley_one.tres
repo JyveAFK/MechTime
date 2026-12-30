@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ValleySettings" format=3]
+
+[ext_resource type="Script" path="res://game/valley/valley_settings.gd" id="1_settings"]
+[ext_resource type="Script" path="res://game/valley/valley_pad.gd" id="2_pad"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("2_pad")
+strName = "drop"
+vc2Place = Vector2(1091, 141)
+
+[sub_resource type="Resource" id="Resource_goal"]
+script = ExtResource("2_pad")
+strName = "goal"
+vc2Place = Vector2(2920, -2110)
+fltRadius = 40.0
+
+[sub_resource type="Resource" id="Resource_extraction"]
+script = ExtResource("2_pad")
+strName = "extraction"
+vc2Place = Vector2(2746, -757)
+
+[resource]
+script = ExtResource("1_settings")
+resPadArray = Array[ExtResource("2_pad")]([SubResource("Resource_drop"), SubResource("Resource_goal"), SubResource("Resource_extraction")])
+vc2RouteArray = PackedVector2Array(849, -161, 1006, -43, 1099, 133, 1161, 323, 1247, 503, 1394, 632, 1589, 654, 1782, 602, 1974, 548, 2169, 505, 2361, 449, 2525, 339, 2631, 171, 2693, -19, 2730, -216, 2750, -415, 2754, -614, 2746, -814, 2720, -1015, 2717, -1215, 2708, -1415, 2719, -1614, 2753, -1811, 2807, -2003, 2890, -2185, 3012, -2343, 3163, -2473, 3340, -2565, 3528, -2632)
+seed = 555
+mesa_strength = 1.0
+canyon_strength = 1.0
+canyon_scale = 7000.0
+canyon_width = 480.0

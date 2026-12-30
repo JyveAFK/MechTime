@@ -1,0 +1,74 @@
+class_name GraphicsSwitches
+extends Node
+## Every heavy graphics effect of the game, each with its own switch. The game plays the same with all of them off.
+## They can be changed in the inspector or while the game runs. Effects of the WorldEnvironment are not here: that node is Jyve's.
+
+@export var nodTerrain: NoiseTerrain
+@export var nodSun: DirectionalLight3D
+@export var nodSky: NoiseTerrainSky
+## What the detailed ground is made of.
+@export var resGround: NoiseTerrainSurface
+
+@export_group("Switches")
+## Gravel, slabs and loose rock with bumps, within a few hundred metres. Costs graphics memory: see atlas_slots in resGround.
+@export var bolDetailedGround: bool = true:
+	set(bolValue):
+		bolDetailedGround = bolValue
+		_apply_ground()
+## Cliffs throw their shadows right across the valley. Off = real shadows only close by.
+@export var bolLongShadows: bool = true:
+	set(bolValue):
+		bolLongShadows = bolValue
+		_apply_shadows()
+## Shadows of clouds drift over the land.
+@export var bolCloudShadows: bool = true:
+	set(bolValue):
+		bolCloudShadows = bolValue
+		_apply_clouds()
+## Smoother edges (4 samples a pixel). Off = none.
+@export var bolSmoothEdges: bool = true:
+	set(bolValue):
+		bolSmoothEdges = bolValue
+		_apply_edges()
+
+@export_group("Shadows")
+@export var fltLongShadows: float = 1500.0
+@export var fltShortShadows: float = 250.0
+
+## The switches by name, for a menu: property and what the player reads.
+const DIC_SWITCHES: Dictionary[String, String] = {
+	"bolDetailedGround": "detailed ground",
+	"bolLongShadows": "long shadows",
+	"bolCloudShadows": "cloud shadows",
+	"bolSmoothEdges": "smooth edges",
+}
+
+
+func _ready() -> void:
+	_apply_ground()
+	_apply_shadows()
+	_apply_clouds()
+	_apply_edges()
+
+
+func _apply_ground() -> void:
+	if not is_node_ready():
+		return
+	var resWanted: NoiseTerrainSurface = resGround if bolDetailedGround else null
+	if nodTerrain.surface != resWanted:
+		nodTerrain.set_surface(resWanted)
+
+
+func _apply_shadows() -> void:
+	if is_node_ready():
+		nodSun.directional_shadow_max_distance = fltLongShadows if bolLongShadows else fltShortShadows
+
+
+func _apply_clouds() -> void:
+	if is_node_ready():
+		nodSky.cloud_shadow_strength = 0.65 if bolCloudShadows else 0.0
+
+
+func _apply_edges() -> void:
+	if is_node_ready():
+		get_viewport().msaa_3d = Viewport.MSAA_4X if bolSmoothEdges else Viewport.MSAA_DISABLED
