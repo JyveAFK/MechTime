@@ -45,6 +45,7 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 - Jetpack **fuel** and **energy** are two separate bars.
 - Fuel is limited. It comes back slowly on the ground, and drums and wrecks top it up. Certain places give a full refill before a big fight.
 - Energy is used by attacks and shields, and rebuilds by itself.
+- The punch has two strengths: without energy, and powered, which uses energy and does more damage.
 - **Armour** is one simple bar; parts don't break off. Damage shows as decals on areas of the mech, with smoke and fire, and inside the
   cockpit too.
 - Some mechs have four arms, others don't. One option is a red, scrap-built walker with two normal arms, plus two long yellow crane arms from
@@ -54,6 +55,7 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 
 - A short hop or dash costs little fuel and a long flight empties the tank, so the jetpack is fun at any fuel level.
 - Landing on insects squashes them.
+- Tap for a plain punch, hold for a powered one. With the energy bar empty you can always still punch.
 - Some guns use ammunition instead of energy, so the choice of weapon changes how you use the bars.
 - Inside the cockpit: cracked glass at 60% armour, sparks at 40%, flickering screens and smoke at 20%.
 - Upgrades can be seen on the mech: bolted-on plates, and weapons taken from what you killed.
@@ -136,9 +138,27 @@ certain areas once the ground is made. It remembers what happened between missio
   kilobytes per campaign.
 - A replay mode with random seeds can come later.
 
+## Speed and looks
+
+**Decided**
+
+- This game pushes its graphics further than Jyve's other projects, which go for speed first.
+- 60 frames a second if possible. A stable 30 is acceptable if it buys better graphics.
+- Heavy effects can be switched on and off.
+
+**Suggested**
+
+- Measure on a GTX 1070 at 1080p, as NoisyTerrain does.
+- Every heavy effect has its own switch, and the game plays the same and stays readable with all of them off. That is also the VR setting, as
+  headsets often run at 90 frames a second or more.
+- Good candidates, on Forward+: volumetric dust and smoke in the canyon with light shafts, screen-space reflections and ambient shade on metal and
+  cockpit glass, long real shadows, and NoisyTerrain's detailed ground.
+- A steady 30 is better than a 60 that stutters, so each effect is measured when it goes in.
+
 ## Models and licences
 
 **Decided:** this repo is public. Licensed models stay on Jyve's computer and never go to GitHub. ModelOverride swaps them in.
+The arms and body of the red mech are separate pieces.
 
 **Suggested**
 
@@ -156,9 +176,9 @@ These choices keep both open:
 | --- | --- |
 | The cockpit is a real 3D room at true size, and the gauges and briefing are screens in it | A flat overlay on the picture doesn't work in VR |
 | The game never shakes or turns the view by itself; the cockpit moves round it | It makes people sick in VR |
-| Forward+ on the desktop, but nothing that only Forward+ can do, such as volumetric fog or screen-space reflections | The web has only Compatibility. For VR, Godot's guide recommends Mobile on a PC and Compatibility on a headset of its own |
+| Forward+ on the desktop. Whatever only Forward+ can do, such as volumetric fog or screen-space reflections, has a switch, and the game never depends on it | The web has only Compatibility. For VR, Godot's guide recommends Mobile on a PC and Compatibility on a headset of its own |
 | At most 8 decals on any one surface | That is the fixed limit for decals in Compatibility, which are new in Godot 4.8 |
-| No effects over the whole screen | Many don't work in VR |
+| Effects over the whole screen have a switch too | Many don't work in VR |
 
 These would close something off, or cost work later:
 
@@ -181,12 +201,7 @@ None of the repos has been tested in VR.
   messages on, so one player's computer has to run the enemies. That is fine between friends, but not safe against cheating in versus.
 - Two habits from the start make it easier: damage always goes through one place, and what a player presses is kept apart from what the mech does.
 
-## Questions for Jyve
+## Answered
 
-Claude goes with the suggestion unless Jyve says otherwise.
-
-1. **First version:** is the content in [PLAN.md](PLAN.md#version-one) right? I added small scrap to what we discussed, because the game is all about salvage.
-2. **The mech model:** are the arms and body of your model separate pieces, or one mesh with a skeleton? Separate pieces swap in most easily (see
-   [PLAN.md](PLAN.md#what-the-other-repos-give-us)).
-3. **Speed:** is a GTX 1070 at 1080p and 60 frames a second the target here too, as for NoisyTerrain's ground?
-4. **The punch:** does it use energy? I suggest that it doesn't, so that you can always do something with both bars empty.
+Jyve's answers of 30 December 2026 to the four questions that stood here are worked in above: the mech is separate pieces, 60 or a stable 30 frames a
+second, a punch with and without power, and version one as in [PLAN.md](PLAN.md#version-one).
