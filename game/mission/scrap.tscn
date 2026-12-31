@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/model_override/model_slot.gd" id="1_slot"]
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.45, 0.45, 0.45, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.2, 0.2, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="amber"]
+albedo_color = Color(1, 0.6, 0.15, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="box"]
+material = SubResource("grey")
+
+[sub_resource type="BoxMesh" id="darkbox"]
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="lamp"]
+material = SubResource("amber")
+
+[sub_resource type="CylinderMesh" id="drum"]
+material = SubResource("dark")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+
+[node name="Scrap" type="Node3D"]
+script = ExtResource("1_slot")
+strModelId = "prop/scrap"
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2247, -0.0058612, 0.29867, 0.17555, 0.1153, -0.21773, -0.39917, 0.032726, 0.8206, 0, 0.3, 0)
+mesh = SubResource("box")
+
+[node name="Pipe" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.19151, 0.90603, 0.054962, 0, 0.51303, -0.23492, -0.1607, 1.0798, 0.065501, 0.2, 0.5, -0.2)
+mesh = SubResource("drum")
+
+[node name="Block" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3741, -0.20011, -0.29544, 0.2081, 0.40164, -0.10419, 0.25835, -0.033757, 0.51172, -0.35, 0.3, 0.35)
+mesh = SubResource("darkbox")
+
+[node name="Glint" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.21213, 0.12167, 0.17377, 0, 0.24575, -0.17207, -0.21213, 0.12167, 0.17377, 0, 0.8, 0)
+mesh = SubResource("lamp")

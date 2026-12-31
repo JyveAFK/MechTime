@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MissionPlan" format=3]
+
+[ext_resource type="Script" path="res://game/mission/mission_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+strTitle = "THE DEAD CARRIER"
+strBriefing = "One of our carriers went down at the far end of this valley. Walk in, find the wreck and wake its beacon.
+
+The bugs hear beacons too. Once it is on, fight your way back to the extraction pad and hold it until we pick you up.
+
+Scrap that you pass is yours."
+strOrderOut = "REACH THE WRECK"
+strOrderBack = "GET TO THE EXTRACTION"

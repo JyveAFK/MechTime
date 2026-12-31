@@ -4,11 +4,20 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
 
 ## `game/`
 
-- `main.tscn` + `main.gd`: the main scene: loads the valley, marks its pads, and puts the mech down at the drop. Its keys are at the top of
-  the script. It has no WorldEnvironment, which is Jyve's to add.
+- `main.tscn` + `main.gd`: the main scene: loads the valley, marks its pads, puts everything on its ground and starts the mission. Its keys for trying things out
+  are at the top of the script. It has no WorldEnvironment, which is Jyve's to add.
 - `graphics_switches.gd` (`GraphicsSwitches`): every heavy graphics effect with its own switch. A new effect gets its switch here and a line in
   `DIC_SWITCHES`, which gives it a key in the main scene.
 - `props/fuel_drum.tscn`, `props/extraction_pad.tscn`: `ModelSlot`s with their grey placeholders.
+
+**`mission/`**
+
+- `mission_one.tres` + `mission_plan.gd` (`MissionPlan`): **every text and number of the mission**: briefing, drop, insects on the way back, carrier, ejection.
+- `mission.gd` (`Mission`): the steps from briefing to result, and what each asks of the mech, the carrier and the cockpit's screen. Its `Stage` says where it is.
+- `carrier.tscn` + `carrier.gd` (`Carrier`): the flying carrier: holds the mech, flies off, comes to fetch it.
+- `scrap_field.gd` (`ScrapField`): all small scrap: heaps, what insects and nests leave, and collecting it. The heaps stand under `Heaps` in `main.tscn`: only their x
+  and z count. `scrap.tscn`: one piece.
+- `wreck.tscn`: the wreck at the goal. It is solid.
 
 **`combat/`**
 
@@ -53,12 +62,15 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
 **`mech/cockpit/`**
 
 - `cockpit.tscn` + `cockpit.gd` (`Cockpit`): the room round the player's eyes: sways with the mech's weight (its numbers are in the inspector) and feeds the gauges.
+- `mission_screen.tscn` + `mission_screen.gd` (`MissionScreen`): the screen that folds down for the briefing and the result, and the line of text on the dashboard.
+  `mission_map.gd` (`MissionMap`): the map on it.
 - `cockpit_damage.gd` (`CockpitDamage`): the red light where you are hit, cracks (`crack.gdshader`), sparks, smoke and gauges that drop out.
 - `dial.tscn` (`CockpitDial`), `bar.tscn` (`CockpitBar`), `compass.tscn` (`CockpitCompass`): the gauges, each with its script.
 
 **`valley/`**
 
 - `valley_one.tres`: the campaign's valley: seed, canyon size, pads (drop, goal, extraction) and the route along its floor. Change the valley here.
+  `ValleySettings` also answers which way the route goes from one place to another, and how far that is.
 - `valley_settings.gd` (`ValleySettings`) and `valley_pad.gd` (`ValleyPad`): NoisyTerrain's settings plus bumps, flat pads without trees, and the route.
 - `valley_ground.tres`: the detailed ground near the player: which surfaces there are and where. From NoisyTerrain's demo.
 - `ground.gd` (`Ground`): **ask this about the ground**, not physics and not `NoiseTerrain.get_height()`: height, steepness, where a line hits. It matches what
@@ -77,6 +89,11 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
   `godot --headless --fixed-fps 60 --path . -s tools/combat_test.gd`
 - `insect_test.gd`: nests, hunting, leaping, cliffs, how long a mech lasts among 40, and what damage shows. Takes seconds. Run it after a change to `insects/`,
   `mech/damage/` or `mech/cockpit/`. `godot --headless --fixed-fps 60 --path . -s tools/insect_test.gd`
+- `mission_test.gd`: the mission's steps, buttons, scrap and losing the mech, on flat ground. Takes seconds. Run it after a change to `mission/` or `main.tscn`.
+  `godot --headless --fixed-fps 60 --path . -s tools/mission_test.gd`
+- `mission_run.gd`: a simple pilot plays the whole mission in the real valley, and prints how it goes. Takes under a minute. Run it after a change to the mission, the insects' or
+  the mech's numbers. `godot --headless --fixed-fps 60 --path . -s tools/mission_run.gd`
+- `mission_shots.gd`: saves pictures of the mission's steps on plain ground (needs a display). Takes two minutes without a graphics card.
 - `insect_shots.gd`: saves pictures of insects, a nest and a damaged mech on plain ground (needs a display). Takes a minute without a graphics card.
 - `combat_shots.gd`: saves pictures of guns, punches and blasts on plain ground (needs a display). Takes a minute without a graphics card.
 - `mech_shots.gd`: saves pictures of the cockpit and the dust on plain ground (needs a display). Takes seconds.
@@ -102,7 +119,7 @@ instead of the placeholder. Git ignores the whole folder.
 | --- | --- | --- |
 | `prop/fuel_drum` | `game/props/fuel_drum.tscn` | 2 m tall, 1.5 m across, origin at the base |
 | `prop/extraction_pad` | `game/props/extraction_pad.tscn` | 40 m across, 0.2 m tall, origin at the base. Keep it flat: feet stand on the ground under it |
-| `mech/junker/cockpit` | `game/mech/cockpit/cockpit.tscn` | 1.8 m wide, 1.9 m tall. Its origin is the pilot's **eyes**, not the base. Empties called `GaugeSpeed`, `GaugeHeight`, `GaugeFuel`, `GaugeEnergy`, `GaugeArmour` and `GaugeCompass`, facing +Z, move the gauges to where you want them |
+| `mech/junker/cockpit` | `game/mech/cockpit/cockpit.tscn` | 1.8 m wide, 1.9 m tall. Its origin is the pilot's **eyes**, not the base. Empties called `GaugeSpeed`, `GaugeHeight`, `GaugeFuel`, `GaugeEnergy`, `GaugeArmour` and `GaugeCompass`, facing +Z, move the gauges to where you want them. `GaugeStatus` does so for the line of text, and `ScreenMission` for the screen: it is the middle of its upper edge |
 | `mech/junker/arm_left`, `arm_right` | `game/mech/arms/junker_arms.tscn` | 2.3 m long. Its origin is the **shoulder**, and it points to -Z. An empty called `Hand` says where the gun goes |
 | `mech/junker/crane_left_upper`, `crane_right_upper` | the same | 6.5 m from the shoulder (origin) to the elbow, along -Z |
 | `mech/junker/crane_left_lower`, `crane_right_lower` | the same | 7.5 m from the elbow (origin) to the wrist, along -Z. Other lengths: `fltUpper` and `fltLower` on the crane |
@@ -110,6 +127,9 @@ instead of the placeholder. Git ignores the whole folder.
 | `weapon/autocannon` | `game/weapons/autocannon.tscn` | 4 m long, along -Z. Its origin is where the hand holds it. An empty called `Muzzle` is where shots come out |
 | `insect/swarmer` | `game/insects/swarmer.tscn` | About 4.5 m long and 2.5 m tall, facing -Z, origin at the base. If it has an animation, choose the walk in the dock; the game sets its pace |
 | `insect/nest` | `game/insects/insect_nest.tscn` | 11 m across, 10 m tall, origin at the base. Put some of it below the origin, as the ground slopes |
+| `prop/carrier` | `game/mission/carrier.tscn` | 34 m long, 56 m wide with its rotors, facing -Z. Its origin is where the feet of the mech are that hangs in it, 20 m under the roof. Leave the front and the bottom open |
+| `prop/wreck` | `game/mission/wreck.tscn` | About 18 m wide, 30 m long and 19 m tall, origin at the base. Its solid box is 18 x 9 x 30 m, `Shape` in the scene |
+| `prop/scrap` | `game/mission/scrap.tscn` | About 1.5 m, origin at the base. There are up to 180, so keep it simple |
 | `prop/practice_target` | `game/combat/practice_target.tscn` | 7 m tall, 3 m across, origin at the base |
 
 An id made from code with `ModelOverride.instantiate()` also needs a line in `model_placeholders.cfg`, which the dock writes. There are none yet.

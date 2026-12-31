@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/mech/cockpit/mission_screen.gd" id="1"]
+[ext_resource type="Script" path="res://game/mech/cockpit/mission_map.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.03, 0.026, 0.02, 0.93)
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.4, 0.4, 0.4, 1)
+metallic = 0.3
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.05, 0.045, 0.04, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="dot"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="StandardMaterial3D" id="white"]
+shading_mode = 0
+
+[sub_resource type="QuadMesh" id="pane"]
+material = SubResource("glass")
+size = Vector2(1, 0.58)
+
+[sub_resource type="BoxMesh" id="barwide"]
+material = SubResource("metal")
+size = Vector3(1.04, 0.02, 0.02)
+
+[sub_resource type="BoxMesh" id="barhigh"]
+material = SubResource("metal")
+size = Vector3(0.02, 0.6, 0.02)
+
+[sub_resource type="BoxMesh" id="strip"]
+material = SubResource("dark")
+size = Vector3(0.7, 0.036, 0.01)
+
+[sub_resource type="QuadMesh" id="dotmesh"]
+material = SubResource("dot")
+
+[sub_resource type="MultiMesh" id="dots"]
+transform_format = 1
+use_colors = true
+mesh = SubResource("dotmesh")
+
+[sub_resource type="PrismMesh" id="arrow"]
+material = SubResource("white")
+size = Vector3(0.012, 0.02, 0.0005)
+
+[node name="MissionScreen" type="Node3D" node_paths=PackedStringArray("nodFold", "nodMap", "lblTitle", "lblText", "lblFoot", "lblLine", "lblScrap")]
+script = ExtResource("1")
+nodFold = NodePath("Fold")
+nodMap = NodePath("Fold/Map")
+lblTitle = NodePath("Fold/Title")
+lblText = NodePath("Fold/Text")
+lblFoot = NodePath("Fold/Foot")
+lblLine = NodePath("Line/Order")
+lblScrap = NodePath("Line/Scrap")
+
+[node name="Fold" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.72)
+
+[node name="Pane" type="MeshInstance3D" parent="Fold"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+mesh = SubResource("pane")
+
+[node name="Top" type="MeshInstance3D" parent="Fold"]
+mesh = SubResource("barwide")
+
+[node name="Bottom" type="MeshInstance3D" parent="Fold"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+mesh = SubResource("barwide")
+
+[node name="Left" type="MeshInstance3D" parent="Fold"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.51, -0.3, 0)
+mesh = SubResource("barhigh")
+
+[node name="Right" type="MeshInstance3D" parent="Fold"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.51, -0.3, 0)
+mesh = SubResource("barhigh")
+
+[node name="Title" type="Label3D" parent="Fold"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, -0.06, 0.004)
+pixel_size = 0.00045
+modulate = Color(0.3, 0.85, 0.95, 1)
+text = ""
+font_size = 84
+outline_size = 0
+render_priority = 1
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Text" type="Label3D" parent="Fold"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, -0.12, 0.004)
+pixel_size = 0.00045
+modulate = Color(1, 0.82, 0.5, 1)
+text = ""
+font_size = 54
+outline_size = 0
+render_priority = 1
+horizontal_alignment = 0
+vertical_alignment = 0
+autowrap_mode = 3
+autowrap_trim_flags = 0
+width = 1290
+
+[node name="Foot" type="Label3D" parent="Fold"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, -0.555, 0.004)
+pixel_size = 0.00045
+modulate = Color(0.3, 0.85, 0.95, 1)
+text = ""
+font_size = 60
+outline_size = 0
+render_priority = 1
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Map" type="Node3D" parent="Fold" node_paths=PackedStringArray("nodDots", "nodMech", "lblNameArray")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, -0.3, 0.004)
+script = ExtResource("2")
+nodDots = NodePath("Dots")
+nodMech = NodePath("Mech")
+lblNameArray = [NodePath("Name1"), NodePath("Name2"), NodePath("Name3")]
+
+[node name="Dots" type="MultiMeshInstance3D" parent="Fold/Map"]
+multimesh = SubResource("dots")
+
+[node name="Mech" type="MeshInstance3D" parent="Fold/Map"]
+mesh = SubResource("arrow")
+
+[node name="Name1" type="Label3D" parent="Fold/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+pixel_size = 0.00045
+modulate = Color(0.3, 0.85, 0.95, 1)
+text = ""
+font_size = 42
+outline_size = 0
+render_priority = 1
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Name2" type="Label3D" parent="Fold/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+pixel_size = 0.00045
+modulate = Color(0.3, 0.85, 0.95, 1)
+text = ""
+font_size = 42
+outline_size = 0
+render_priority = 1
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Name3" type="Label3D" parent="Fold/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+pixel_size = 0.00045
+modulate = Color(0.3, 0.85, 0.95, 1)
+text = ""
+font_size = 42
+outline_size = 0
+render_priority = 1
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Line" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, -0.277, -0.85)
+
+[node name="Strip" type="MeshInstance3D" parent="Line"]
+mesh = SubResource("strip")
+
+[node name="Order" type="Label3D" parent="Line"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0.006)
+pixel_size = 0.00045
+modulate = Color(0.3, 0.85, 0.95, 1)
+text = ""
+font_size = 52
+outline_size = 0
+render_priority = 1
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Scrap" type="Label3D" parent="Line"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0.006)
+pixel_size = 0.00045
+modulate = Color(1, 0.82, 0.5, 1)
+text = ""
+font_size = 52
+outline_size = 0
+render_priority = 1
+horizontal_alignment = 2
+vertical_alignment = 1

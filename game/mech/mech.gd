@@ -33,6 +33,11 @@ var fltEnergy: float = 1.0
 ## The energy ran out: the guns wait until some of it is back.
 var bolSpent: bool = false
 var bolJetOn: bool = false
+## Something carries it, such as the carrier: it hangs at vc3Held and can only look round. See hold() and release().
+var bolHeld: bool = false
+var vc3Held: Vector3 = Vector3.ZERO
+## Metres that the pilot is above the seat, thrown out of the mech.
+var fltEjected: float = 0.0
 
 var _vc3Before: Vector3 = Vector3.ZERO # Where it was one physics step ago, to draw it smoothly in between.
 var _fltEyes: float = 0.0
@@ -59,6 +64,8 @@ func start(vc2Place: Vector2, vc2Look: Vector2, bolMoving: bool) -> void:
 	objOrders.let_go()
 	objOrders.fltYaw = atan2(-vc2Look.x, -vc2Look.y)
 	objOrders.fltPitch = 0.0
+	bolHeld = false
+	fltEjected = 0.0
 	fltFuel = 1.0
 	fltEnergy = 1.0
 	bolSpent = false
@@ -74,6 +81,37 @@ func start(vc2Place: Vector2, vc2Look: Vector2, bolMoving: bool) -> void:
 	set_physics_process(bolMoving)
 	_show(1.0)
 	started.emit()
+
+
+## Hangs it up with its feet here, from one moment to the next. Move vc3Held to carry it about.
+func hold(vc3Feet: Vector3) -> void:
+	carry()
+	vc3Held = vc3Feet
+	objMover.vc3Position = vc3Feet
+	_vc3Before = vc3Feet
+	_fltEyes = vc3Feet.y
+	_fltEyesBefore = vc3Feet.y
+	_show(1.0)
+
+
+## Hangs it up where it is.
+func carry() -> void:
+	bolHeld = true
+	bolJetOn = false
+	_fltDashLeft = 0.0
+	objOrders.let_go()
+	vc3Held = objMover.vc3Position
+	objMover.vc3Velocity = Vector3.ZERO
+	objMover.bolOnGround = false
+	objMover.bolSliding = false
+
+
+## Lets it fall. The jetpack has to be pressed again first, as the same button launches.
+func release() -> void:
+	bolHeld = false
+	objOrders.bolJet = true # Until the next look at the button.
+	_bolJetHeld = true
+	_bolBurntOut = true
 
 
 ## Takes this much of a full bar. False = there isn't enough, and nothing is taken.
@@ -104,6 +142,10 @@ func _physics_process(fltDelta: float) -> void:
 func step(fltDelta: float) -> void:
 	_vc3Before = objMover.vc3Position
 	_fltEyesBefore = _fltEyes
+	if bolHeld:
+		objMover.vc3Position = vc3Held
+		_fltEyes = vc3Held.y
+		return
 	objMover.fltGravity = resStats.fltGravity
 	if objMover.fltSteepest != resStats.fltSteepest:
 		objMover.fltSteepest = resStats.fltSteepest
@@ -231,4 +273,5 @@ func _show(fltPart: float) -> void:
 	rotation.y = objOrders.fltYaw
 	nodHead.position.y = resStats.fltEyeHeight + lerpf(_fltEyesBefore, _fltEyes, fltPart) - position.y
 	nodSeat.position.y = nodHead.position.y
+	nodHead.position.y += fltEjected
 	nodHead.rotation.x = objOrders.fltPitch

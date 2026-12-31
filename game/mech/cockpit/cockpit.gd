@@ -13,6 +13,8 @@ extends Node3D
 @export var nodEnergy: CockpitBar
 @export var nodArmourBar: CockpitBar
 @export var nodCompass: CockpitCompass
+## Briefing, map and result, and the line of text on the dashboard.
+@export var nodScreen: MissionScreen
 
 @export_group("Weight")
 ## All swaying, 0 = none.
@@ -38,6 +40,8 @@ extends Node3D
 ## Where the compass points, and what it is called. "" = nowhere.
 var strPlace: String = ""
 var vc3Place: Vector3 = Vector3.ZERO
+## Metres to go by the way through the valley, or below 0 to show how far it is in a straight line.
+var fltPlaceAway: float = -1.0
 
 const _FLT_MOST: float = 0.07 # Metres it can sway, so that nothing comes too close to the eyes.
 const _FLT_MOST_TURN: float = 0.09
@@ -106,7 +110,7 @@ func _show_gauges() -> void:
 	nodFuel.fltValue = nodMech.fltFuel
 	nodEnergy.fltValue = nodMech.fltEnergy
 	nodArmourBar.fltValue = nodMech.nodArmour.fltLeft / nodMech.nodArmour.fltMost
-	nodCompass.show_way(nodMech.objOrders.fltYaw, strPlace, vc3Place - nodMech.position)
+	nodCompass.show_way(nodMech.objOrders.fltYaw, strPlace, vc3Place - nodMech.position, fltPlaceAway)
 
 
 func _on_stepped(bolLeft: bool) -> void:
