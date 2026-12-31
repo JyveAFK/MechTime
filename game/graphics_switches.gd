@@ -6,6 +6,7 @@ extends Node
 @export var nodTerrain: NoiseTerrain
 @export var nodSun: DirectionalLight3D
 @export var nodSky: NoiseTerrainSky
+@export var nodDust: MechDust
 ## What the detailed ground is made of.
 @export var resGround: NoiseTerrainSurface
 
@@ -30,6 +31,11 @@ extends Node
 	set(bolValue):
 		bolSmoothEdges = bolValue
 		_apply_edges()
+## Dust from the mech's feet and jetpack.
+@export var bolDust: bool = true:
+	set(bolValue):
+		bolDust = bolValue
+		_apply_dust()
 
 @export_group("Shadows")
 @export var fltLongShadows: float = 1500.0
@@ -41,6 +47,7 @@ const DIC_SWITCHES: Dictionary[String, String] = {
 	"bolLongShadows": "long shadows",
 	"bolCloudShadows": "cloud shadows",
 	"bolSmoothEdges": "smooth edges",
+	"bolDust": "dust",
 }
 
 
@@ -49,6 +56,7 @@ func _ready() -> void:
 	_apply_shadows()
 	_apply_clouds()
 	_apply_edges()
+	_apply_dust()
 
 
 func _apply_ground() -> void:
@@ -72,3 +80,8 @@ func _apply_clouds() -> void:
 func _apply_edges() -> void:
 	if is_node_ready():
 		get_viewport().msaa_3d = Viewport.MSAA_4X if bolSmoothEdges else Viewport.MSAA_DISABLED
+
+
+func _apply_dust() -> void:
+	if is_node_ready():
+		nodDust.bolOn = bolDust

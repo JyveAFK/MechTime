@@ -5,33 +5,37 @@
 [ext_resource type="PackedScene" path="res://game/props/fuel_drum.tscn" id="3_drum"]
 [ext_resource type="Resource" path="res://game/valley/valley_one.tres" id="4_valley"]
 [ext_resource type="Script" path="res://game/valley/ground.gd" id="5_ground"]
-[ext_resource type="Script" path="res://game/walker/test_walker.gd" id="6_walker"]
+[ext_resource type="PackedScene" path="res://game/mech/mech.tscn" id="6_mech"]
+[ext_resource type="Script" path="res://game/mech/player_input.gd" id="12_input"]
 [ext_resource type="Script" path="res://game/graphics_switches.gd" id="7_switches"]
 [ext_resource type="Script" path="res://addons/noise_terrain/noise_terrain_sky.gd" id="8_sky"]
 [ext_resource type="Resource" path="res://game/valley/valley_ground.tres" id="9_surface"]
 [ext_resource type="PackedScene" path="res://game/valley/pad_marker.tscn" id="10_marker"]
 [ext_resource type="PackedScene" path="res://game/props/extraction_pad.tscn" id="11_pad"]
 
-[node name="Main" type="Node3D" node_paths=PackedStringArray("nodTerrain", "nodWalker", "nodSwitches", "nodExtraction", "lblInfo")]
+[node name="Main" type="Node3D" node_paths=PackedStringArray("nodTerrain", "nodMech", "nodInput", "nodCockpit", "nodSwitches", "nodExtraction", "lblInfo")]
 script = ExtResource("1_main")
 nodTerrain = NodePath("NoiseTerrain")
-nodWalker = NodePath("Walker")
+nodMech = NodePath("Mech")
+nodInput = NodePath("PlayerInput")
+nodCockpit = NodePath("Mech/Seat/Cockpit")
 nodSwitches = NodePath("GraphicsSwitches")
 nodExtraction = NodePath("Extraction")
 lblInfo = NodePath("Screen/Info")
 scnMarker = ExtResource("10_marker")
 
-[node name="GraphicsSwitches" type="Node" parent="." node_paths=PackedStringArray("nodTerrain", "nodSun", "nodSky")]
+[node name="GraphicsSwitches" type="Node" parent="." node_paths=PackedStringArray("nodTerrain", "nodSun", "nodSky", "nodDust")]
 script = ExtResource("7_switches")
 nodTerrain = NodePath("../NoiseTerrain")
 nodSun = NodePath("../Sun")
 nodSky = NodePath("../NoiseTerrainSky")
+nodDust = NodePath("../Mech/Dust")
 resGround = ExtResource("9_surface")
 
 [node name="NoiseTerrain" type="Node3D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("2_terrain")
 settings = ExtResource("4_valley")
-target = NodePath("../Walker")
+target = NodePath("../Mech")
 shift_distance = 0.0
 
 [node name="Ground" type="Node" parent="." node_paths=PackedStringArray("nodTerrain")]
@@ -50,17 +54,12 @@ script = ExtResource("8_sky")
 terrain = NodePath("../NoiseTerrain")
 sun = NodePath("../Sun")
 
-[node name="Walker" type="Node3D" parent="." node_paths=PackedStringArray("nodGround", "nodCamera")]
-script = ExtResource("6_walker")
+[node name="Mech" parent="." node_paths=PackedStringArray("nodGround") instance=ExtResource("6_mech")]
 nodGround = NodePath("../Ground")
-nodCamera = NodePath("Camera3D")
 
-[node name="Camera3D" type="Camera3D" parent="Walker"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
-current = true
-fov = 70.0
-near = 0.2
-far = 20000.0
+[node name="PlayerInput" type="Node" parent="." node_paths=PackedStringArray("nodMech")]
+script = ExtResource("12_input")
+nodMech = NodePath("../Mech")
 
 [node name="Extraction" type="Node3D" parent="."]
 

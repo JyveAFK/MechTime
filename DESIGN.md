@@ -46,6 +46,8 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 - Fuel is limited. It comes back slowly on the ground, and drums and wrecks top it up. Certain places give a full refill before a big fight.
 - Energy is used by attacks and shields, and rebuilds by itself.
 - The punch has two strengths: without energy, and powered, which uses energy and does more damage.
+- Tap for a plain punch, hold for a powered one. If the arm holds a weapon, a tap may be a light tap with the fist, and a hold a powered swing or shot with
+  the held weapon.
 - **Armour** is one simple bar; parts don't break off. Damage shows as decals on areas of the mech, with smoke and fire, and inside the
   cockpit too.
 - Some mechs have four arms, others don't. One option is a red, scrap-built walker with two normal arms, plus two long yellow crane arms from
@@ -55,7 +57,7 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 
 - A short hop or dash costs little fuel and a long flight empties the tank, so the jetpack is fun at any fuel level.
 - Landing on insects squashes them.
-- Tap for a plain punch, hold for a powered one. With the energy bar empty you can always still punch.
+- With the energy bar empty you can always still punch.
 - Some guns use ammunition instead of energy, so the choice of weapon changes how you use the bars.
 - Inside the cockpit: cracked glass at 60% armour, sparks at 40%, flickering screens and smoke at 20%.
 - Upgrades can be seen on the mech: bolted-on plates, and weapons taken from what you killed.
@@ -68,7 +70,8 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 | --- | --- | --- |
 | Left and right gun (decided) | Left and right trigger | Left and right mouse button |
 | Left and right crane punch (decided) | Left and right shoulder button | Q and E |
-| Walk, and look or aim (suggested) | Left stick, right stick | WASD, mouse |
+| Jog, and look or aim (suggested) | Left stick, right stick | WASD, mouse |
+| Walk slowly (suggested) | Left stick part of the way | Ctrl |
 | Jetpack: hold to fly (suggested) | A | Space |
 | Dash (suggested) | B | Shift |
 | Shield (suggested) | X | F |

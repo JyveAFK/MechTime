@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/mech/cockpit/compass.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="face"]
+albedo_color = Color(0.05, 0.045, 0.04, 1)
+metallic = 0
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.4, 0.4, 0.4, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_color = Color(0.3, 0.85, 0.95, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+albedo_color = Color(1, 0.82, 0.5, 1)
+shading_mode = 0
+
+[sub_resource type="CylinderMesh" id="disc"]
+material = SubResource("face")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.004
+radial_segments = 40
+rings = 1
+
+[sub_resource type="CylinderMesh" id="ring"]
+material = SubResource("rim")
+top_radius = 0.093
+bottom_radius = 0.093
+height = 0.01
+radial_segments = 40
+rings = 1
+
+[sub_resource type="PrismMesh" id="arrow"]
+material = SubResource("blue")
+size = Vector3(0.022, 0.03, 0.002)
+
+[sub_resource type="BoxMesh" id="shaft"]
+material = SubResource("blue")
+size = Vector3(0.004, 0.05, 0.002)
+
+[sub_resource type="BoxMesh" id="ahead"]
+material = SubResource("glow")
+size = Vector3(0.003, 0.014, 0.002)
+
+[node name="Compass" type="Node3D" node_paths=PackedStringArray("nodCard", "nodArrow", "lblPlace")]
+script = ExtResource("1")
+nodCard = NodePath("Card")
+nodArrow = NodePath("Arrow")
+lblPlace = NodePath("Place")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.006)
+mesh = SubResource("ring")
+cast_shadow = 0
+
+[node name="Face" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("disc")
+cast_shadow = 0
+
+[node name="Ahead" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.092, 0.004)
+mesh = SubResource("ahead")
+cast_shadow = 0
+
+[node name="Card" type="Node3D" parent="."]
+
+[node name="North" type="Label3D" parent="Card"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.066, 0.004)
+pixel_size = 0.00025
+modulate = Color(1, 0.82, 0.5, 1)
+text = "N"
+font_size = 72
+outline_size = 0
+
+[node name="West" type="Label3D" parent="Card"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.066, 0, 0.004)
+pixel_size = 0.00025
+modulate = Color(1, 0.82, 0.5, 1)
+text = "W"
+font_size = 72
+outline_size = 0
+
+[node name="South" type="Label3D" parent="Card"]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, -0.066, 0.004)
+pixel_size = 0.00025
+modulate = Color(1, 0.82, 0.5, 1)
+text = "S"
+font_size = 72
+outline_size = 0
+
+[node name="East" type="Label3D" parent="Card"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.066, 0, 0.004)
+pixel_size = 0.00025
+modulate = Color(1, 0.82, 0.5, 1)
+text = "E"
+font_size = 72
+outline_size = 0
+
+[node name="Arrow" type="Node3D" parent="."]
+
+[node name="Tip" type="MeshInstance3D" parent="Arrow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.038, 0.008)
+mesh = SubResource("arrow")
+cast_shadow = 0
+
+[node name="Shaft" type="MeshInstance3D" parent="Arrow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
+mesh = SubResource("shaft")
+cast_shadow = 0
+
+[node name="Place" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.112, 0.003)
+pixel_size = 0.00025
+modulate = Color(0.3, 0.85, 0.95, 1)
+font_size = 64
+outline_size = 0

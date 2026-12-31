@@ -1,10 +1,12 @@
 extends Node3D
-## The main scene: loads the valley, marks its pads, and puts the test walker down at the drop. Shows how far the loading is, and after
-## that the walker's speed, the ground under it and the frame rate. Keys: 1 to 4 switch the graphics effects, Tab goes to the next pad,
+## The main scene: loads the valley, marks its pads, and puts the mech down at the drop. Shows how far the loading is, and after
+## that the frame rate and the keys. Keys: 1 to 5 switch the graphics effects, Tab goes to the next pad,
 ## F3 hides the text.
 
 @export var nodTerrain: NoiseTerrain
-@export var nodWalker: TestWalker
+@export var nodMech: Mech
+@export var nodInput: PlayerInput
+@export var nodCockpit: Cockpit
 @export var nodSwitches: GraphicsSwitches
 ## Holds what stands on the extraction pad. Moved there once the ground's height is known.
 @export var nodExtraction: Node3D
@@ -20,6 +22,7 @@ var _resValley: ValleySettings
 var _intDone: int = 0
 var _intTotal: int = 0
 var _intPad: int = 0
+var _intNextPad: int = 0 # The one the compass points at.
 
 
 func _ready() -> void:
@@ -32,6 +35,9 @@ func _ready() -> void:
 func _process(_fltDelta: float) -> void:
 	if bolReady:
 		_show_info()
+		var resNext: ValleyPad = _resValley.resPadArray[_intNextPad]
+		if Vector2(nodMech.position.x, nodMech.position.z).distance_to(resNext.vc2Place) < resNext.fltRadius:
+			_point_compass((_intNextPad + 1) % _resValley.resPadArray.size())
 	elif nodTerrain.start_stage == 3 and nodTerrain.is_ready_around(FLT_READY_RADIUS):
 		bolReady = true
 		go_to_pad(0, true)
@@ -52,7 +58,7 @@ func _unhandled_key_input(evtInput: InputEvent) -> void:
 		go_to_pad((_intPad + 1) % _resValley.resPadArray.size(), true)
 
 
-## Puts the walker on a pad, looking along the valley. bolPlay = the player steers it.
+## Puts the mech on a pad, looking along the valley. bolPlay = the player steers it.
 func go_to_pad(intPad: int, bolPlay: bool) -> void:
 	_intPad = intPad
 	var vc2Place: Vector2 = _resValley.resPadArray[intPad].vc2Place
@@ -62,11 +68,19 @@ func go_to_pad(intPad: int, bolPlay: bool) -> void:
 	for intPoint: int in vc2RouteArray.size():
 		if vc2RouteArray[intPoint].distance_to(vc2Place) < vc2RouteArray[intNearest].distance_to(vc2Place):
 			intNearest = intPoint
-	nodWalker.start(vc2Place, vc2RouteArray[mini(intNearest + 3, vc2RouteArray.size() - 1)] - vc2Place, bolPlay)
+	nodMech.start(vc2Place, vc2RouteArray[mini(intNearest + 3, vc2RouteArray.size() - 1)] - vc2Place, bolPlay)
+	nodInput.bolPlaying = bolPlay
+	_point_compass((intPad + 1) % _resValley.resPadArray.size())
+
+
+func _point_compass(intPad: int) -> void:
+	_intNextPad = intPad
+	nodCockpit.strPlace = _resValley.resPadArray[intPad].strName
+	nodCockpit.vc3Place = _on_ground(_resValley.resPadArray[intPad].vc2Place)
 
 
 func _on_stage_started(intStep: int, _intSteps: int, _strTitle: String) -> void:
-	if intStep == 3: # The noise is ready, so the ground's height is known, and land is built round the walker.
+	if intStep == 3: # The noise is ready, so the ground's height is known, and land is built round the mech.
 		for resPad: ValleyPad in _resValley.resPadArray:
 			var nodMarker: PadMarker = scnMarker.instantiate() as PadMarker
 			nodMarker.strName = resPad.strName
@@ -85,7 +99,7 @@ func _on_progress(intDone: int, intTotal: int) -> void:
 
 
 func _on_ground(vc2Place: Vector2) -> Vector3:
-	return Vector3(vc2Place.x, nodWalker.nodGround.get_height(vc2Place.x, vc2Place.y), vc2Place.y)
+	return Vector3(vc2Place.x, nodMech.nodGround.get_height(vc2Place.x, vc2Place.y), vc2Place.y)
 
 
 func _show_loading() -> void:
@@ -96,19 +110,11 @@ func _show_loading() -> void:
 
 
 func _show_info() -> void:
-	var objMover: GroundMover = nodWalker.objMover
-	var vc3At: Vector3 = objMover.vc3Position
-	var strState: String = "in the air"
-	if objMover.bolOnGround:
-		strState = "sliding" if objMover.bolSliding else "on the ground"
 	var strText: String = "%.0f fps, %.1f ms\n" % [Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0)]
-	strText += "%.0f m/s, %s, %.0f m up, ground %.0f degrees steep\n" % [objMover.vc3Velocity.length(), strState,
-		absf(vc3At.y - nodWalker.nodGround.get_height(vc3At.x, vc3At.z)), rad_to_deg(atan(nodWalker.nodGround.get_slope(vc3At.x, vc3At.z, objMover.fltRadius).length()))]
-	if nodWalker.fltShotDistance >= 0.0:
-		strText += "last shot landed %.0f m away\n" % nodWalker.fltShotDistance
 	var intKey: int = 1
 	for strSwitch: String in GraphicsSwitches.DIC_SWITCHES:
 		strText += "%d: %s %s   " % [intKey, GraphicsSwitches.DIC_SWITCHES[strSwitch], "on" if nodSwitches.get(strSwitch) else "off"]
 		intKey += 1
-	strText += "\nWASD and mouse, Shift: jog, Space: fly, left button: shoot, Tab: next pad, F3: hide this, Esc: free the mouse"
+	strText += "\nWASD and mouse, Ctrl: walk, Space: jetpack (tap to hop), Shift: dash, Tab: next pad, F3: hide this, Esc: free the mouse"
+	strText += "\nGamepad: sticks, A: jetpack, B: dash"
 	lblInfo.text = strText
