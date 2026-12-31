@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/model_override/model_slot.gd" id="1_slot"]
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.45, 0.45, 0.45, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.2, 0.2, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="amber"]
+albedo_color = Color(1, 0.6, 0.15, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="box"]
+material = SubResource("grey")
+
+[sub_resource type="BoxMesh" id="darkbox"]
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="lamp"]
+material = SubResource("amber")
+
+[sub_resource type="CylinderMesh" id="drum"]
+material = SubResource("dark")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+
+[sub_resource type="BoxShape3D" id="hull"]
+size = Vector3(18, 9, 30)
+
+[node name="Wreck" type="StaticBody3D"]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+shape = SubResource("hull")
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("1_slot")
+strModelId = "prop/wreck"
+
+[node name="Hull" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(15.912, -0.7317, 0, 1.6661, 6.9352, -2.3532, 0.14576, 0.60675, 26.897, 0, 3.2, 0)
+mesh = SubResource("box")
+
+[node name="Roof" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(16.769, -0.17862, 1.3875, 2.6448, 1.1787, -2.0906, -0.89396, 0.13668, 19.842, 0.5, 7.6, 2)
+mesh = SubResource("darkbox")
+
+[node name="Bridge" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(7.9015, -0.62574, 0, 1.2446, 3.9291, -0.94076, 0.13081, 0.41297, 8.9507, 1, 8.5, 7)
+mesh = SubResource("box")
+
+[node name="Wing" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(14.707, -0.33455, 1.0396, 5.4723, 0.93969, 0, -3.126, 0.07111, 4.8907, -12, 2.5, -6)
+mesh = SubResource("box")
+
+[node name="Rotor" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(8.8633, -0.52094, 0, 1.5023, 2.84, -2.4807, 0.43078, 0.81435, 8.6514, -19, 1.2, -10)
+mesh = SubResource("drum")
+
+[node name="Rib1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.99027, 1.3917, 0, -0.13613, 9.6863, 0.20791, 0.028936, -2.0589, 0.97815, 7, 5, -14)
+mesh = SubResource("darkbox")
+
+[node name="Rib2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.98481, -1.5628, 0, 0.16515, 8.4295, 0.30902, -0.05366, -2.7389, 0.95106, -6, 4.5, -14.5)
+mesh = SubResource("darkbox")
+
+[node name="Mast" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.69904, -0.47102, 0, 0.036546, 8.9658, -0.04883, 0.0025555, 0.62695, 0.69829, 1, 14.5, 8)
+mesh = SubResource("darkbox")
+
+[node name="Beacon" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.0607, 0, 1.0607, 0, 1.5, 0, -1.0607, 0, 1.0607, 0.7, 19, 8.3)
+mesh = SubResource("lamp")

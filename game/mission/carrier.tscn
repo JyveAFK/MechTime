@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/model_override/model_slot.gd" id="1_slot"]
+[ext_resource type="Script" path="res://game/mission/carrier.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.45, 0.45, 0.45, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.2, 0.2, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="amber"]
+albedo_color = Color(1, 0.6, 0.15, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="box"]
+material = SubResource("grey")
+
+[sub_resource type="BoxMesh" id="darkbox"]
+material = SubResource("dark")
+
+[sub_resource type="BoxMesh" id="lamp"]
+material = SubResource("amber")
+
+[sub_resource type="CylinderMesh" id="drum"]
+material = SubResource("dark")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+
+[node name="Carrier" type="Node3D"]
+script = ExtResource("2")
+visible = false
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("1_slot")
+strModelId = "prop/carrier"
+
+[node name="Roof" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(22, 0, 0, 0, 2, 0, 0, 0, 34, 0, 21, 2)
+mesh = SubResource("box")
+
+[node name="Bridge" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(10, 0, 0, 0, 4, 0, 0, 0, 12, 0, 24, 8)
+mesh = SubResource("box")
+
+[node name="BridgeGlass" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(8, 0, 0, 0, 1.4, 0, 0, 0, 0.3, 0, 24.6, 1.9)
+mesh = SubResource("lamp")
+
+[node name="WallLeft" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.5, 0, 0, 0, 9, 0, 0, 0, 34, -11.5, 16, 2)
+mesh = SubResource("box")
+
+[node name="SkidLeft" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 30, -11.5, 1, 2)
+mesh = SubResource("darkbox")
+
+[node name="PostLeft1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.2, 0, 0, 0, 11, 0, 0, 0, 1.2, -11.5, 6.5, -11)
+mesh = SubResource("darkbox")
+
+[node name="PostLeft2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.2, 0, 0, 0, 11, 0, 0, 0, 1.2, -11.5, 6.5, 4)
+mesh = SubResource("darkbox")
+
+[node name="PostLeft3" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.2, 0, 0, 0, 11, 0, 0, 0, 1.2, -11.5, 6.5, 16)
+mesh = SubResource("darkbox")
+
+[node name="WingLeft1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(8, 0, 0, 0, 1, 0, 0, 0, 5, -16, 19, -10)
+mesh = SubResource("box")
+
+[node name="RotorLeft1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(10, 0, 0, 0, 3, 0, 0, 0, 10, -23, 19, -10)
+mesh = SubResource("drum")
+
+[node name="WingLeft2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(8, 0, 0, 0, 1, 0, 0, 0, 5, -16, 19, 14)
+mesh = SubResource("box")
+
+[node name="RotorLeft2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(10, 0, 0, 0, 3, 0, 0, 0, 10, -23, 19, 14)
+mesh = SubResource("drum")
+
+[node name="ClampLeft" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(5, 0, 0, 0, 0.8, 0, 0, 0, 1, -8.5, 13, 3)
+mesh = SubResource("darkbox")
+
+[node name="LampLeft" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.3, 0, 0, 0, 0.5, 0, 0, 0, 2, -10.6, 13.5, -13)
+mesh = SubResource("lamp")
+
+[node name="WallRight" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.5, 0, 0, 0, 9, 0, 0, 0, 34, 11.5, 16, 2)
+mesh = SubResource("box")
+
+[node name="SkidRight" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 30, 11.5, 1, 2)
+mesh = SubResource("darkbox")
+
+[node name="PostRight1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.2, 0, 0, 0, 11, 0, 0, 0, 1.2, 11.5, 6.5, -11)
+mesh = SubResource("darkbox")
+
+[node name="PostRight2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.2, 0, 0, 0, 11, 0, 0, 0, 1.2, 11.5, 6.5, 4)
+mesh = SubResource("darkbox")
+
+[node name="PostRight3" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1.2, 0, 0, 0, 11, 0, 0, 0, 1.2, 11.5, 6.5, 16)
+mesh = SubResource("darkbox")
+
+[node name="WingRight1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(8, 0, 0, 0, 1, 0, 0, 0, 5, 16, 19, -10)
+mesh = SubResource("box")
+
+[node name="RotorRight1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(10, 0, 0, 0, 3, 0, 0, 0, 10, 23, 19, -10)
+mesh = SubResource("drum")
+
+[node name="WingRight2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(8, 0, 0, 0, 1, 0, 0, 0, 5, 16, 19, 14)
+mesh = SubResource("box")
+
+[node name="RotorRight2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(10, 0, 0, 0, 3, 0, 0, 0, 10, 23, 19, 14)
+mesh = SubResource("drum")
+
+[node name="ClampRight" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(5, 0, 0, 0, 0.8, 0, 0, 0, 1, 8.5, 13, 3)
+mesh = SubResource("darkbox")
+
+[node name="LampRight" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.3, 0, 0, 0, 0.5, 0, 0, 0, 2, 10.6, 13.5, -13)
+mesh = SubResource("lamp")
+
+[node name="Rear" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(22, 0, 0, 0, 12, 0, 0, 0, 1.5, 0, 14, 18.5)
+mesh = SubResource("box")

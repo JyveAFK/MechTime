@@ -11,6 +11,8 @@ signal broke(objHit: Hit)
 @export var bolFlesh: bool = false
 
 var fltLeft: float = 0.0
+## Nothing hurts it.
+var bolSafe: bool = false
 
 
 func _ready() -> void:
@@ -32,7 +34,7 @@ func mend() -> void:
 
 ## Only the Battle calls this, so that all damage goes through one place.
 func take(objHit: Hit) -> void:
-	if fltLeft <= 0.0:
+	if fltLeft <= 0.0 or bolSafe:
 		return
 	fltLeft = maxf(fltLeft - objHit.fltDamage, 0.0)
 	hurt.emit(objHit)

@@ -121,8 +121,8 @@ Guesses to start tuning from.
 | Insects at once | 40 |
 
 Stage 2 added the numbers that this table lacks, such as how fast the mech gets going, the hop and the dash. They are in `game/mech/junker.tres`, and that file counts from then on.
-Stage 4 put the insect's numbers in `game/insects/swarmer.tres`, the mech's armour in `junker.tres`, and how many insects there are on the nests and the `Swarm`. Until stage 5
-brings the mission, losing the mech starts everything again at the drop.
+Stage 4 put the insect's numbers in `game/insects/swarmer.tres`, the mech's armour in `junker.tres`, and how many insects there are on the nests and the `Swarm`.
+Stage 5 put the mission's numbers and texts in `game/mission/mission_one.tres`: the drop's height, how many insects come on the way back, and how long the carrier takes.
 Stage 3 did the same for energy, aim and punches, and put the gun's numbers in `game/weapons/autocannon.tres`.
 
 ## What could go wrong

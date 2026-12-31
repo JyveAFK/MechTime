@@ -61,6 +61,43 @@ func get_pad(strName: String) -> ValleyPad:
 	return null
 
 
+## The point along the route to head for, some 400 m on, to get from one place to another through the valley. Close by, that other place itself.
+func get_next_point(vc2From: Vector2, vc2To: Vector2) -> Vector2:
+	var intFrom: int = _nearest_point(vc2From)
+	var intTo: int = _nearest_point(vc2To)
+	if absi(intTo - intFrom) <= 2:
+		return vc2To
+	return vc2RouteArray[intFrom + 2 * signi(intTo - intFrom)]
+
+
+## Metres from one place to another by the route.
+func get_way_length(vc2From: Vector2, vc2To: Vector2) -> float:
+	var intAt: int = _nearest_point(vc2From)
+	var intTo: int = _nearest_point(vc2To)
+	var intStep: int = signi(intTo - intAt)
+	if absi(intTo - intAt) <= 2:
+		return vc2From.distance_to(vc2To)
+	intAt += intStep
+	var fltLength: float = vc2From.distance_to(vc2RouteArray[intAt])
+	while intAt != intTo:
+		fltLength += vc2RouteArray[intAt].distance_to(vc2RouteArray[intAt + intStep])
+		intAt += intStep
+	return fltLength + vc2RouteArray[intTo].distance_to(vc2To)
+
+
+## Which way the valley goes on from here, towards the last point of the route.
+func get_way_on(vc2Place: Vector2) -> Vector2:
+	return vc2RouteArray[mini(_nearest_point(vc2Place) + 3, vc2RouteArray.size() - 1)] - vc2Place
+
+
+func _nearest_point(vc2Place: Vector2) -> int:
+	var intNearest: int = 0
+	for intPoint: int in vc2RouteArray.size():
+		if vc2RouteArray[intPoint].distance_to(vc2Place) < vc2RouteArray[intNearest].distance_to(vc2Place):
+			intNearest = intPoint
+	return intNearest
+
+
 ## How much of a pad this place is: 1 on its level part, 0 past its edge. intAt is where the pad starts in _fltPadArray.
 func _pad_part(intAt: int, x: float, z: float) -> float:
 	var fltX: float = x - _fltPadArray[intAt]

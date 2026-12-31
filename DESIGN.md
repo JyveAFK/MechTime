@@ -36,7 +36,12 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 
 - Every type ends at an extraction point, and reaching the goal stirs up the valley. So the way back is always a fight, with salvage at stake.
 - The briefing shows on the cockpit's own screens, not on a menu over the picture.
-- A mission takes 10 to 15 minutes.
+- A mission takes 10 to 15 minutes. The first one is shorter: a simple test pilot that never stops takes about six.
+- The first mission (stage 5): you hang in a flying carrier 220 m above the drop, and see the valley through its open front. The briefing folds down from the cockpit's
+  roof, with a map. Launch lets go of the mech, and the jetpack brakes the fall. A hard landing does no damage.
+- The goal is the wreck of another carrier. Reaching it wakes its beacon, and from then on groups of insects come out of the ground ahead of you.
+- Stepping on the extraction pad calls the carrier, which takes 18 seconds. It waits for you, and pulls you up once you are on the pad.
+- The compass points along the valley and not through the cliffs, and says how far it is that way.
 
 ## The mech
 
@@ -80,6 +85,8 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 | Shield (suggested) | X | F |
 | Grab, tag or use (suggested) | Y | R |
 | Briefing and map screen (suggested) | View button | Tab |
+| Accept the briefing (suggested) | Y | R |
+| Launch (suggested) | A | Space |
 
 **Suggested**
 
@@ -115,6 +122,7 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 
 **Suggested**
 
+- Small scrap comes to the mech from 17 m away. It lies in heaps, a little off the shortest way, and is left by every insect (1 piece) and nest (12): insects eat metal.
 - The sky crane is loud and draws enemies for about 30 seconds. You get three tags per mission, so you have to choose.
 - Big parts count only when you bring them to extraction, and they make the jetpack burn more fuel.
 - A mech without crane arms can drag a big part, slowly, with both guns lowered.
@@ -126,6 +134,8 @@ costly, but your own mech can be salvaged if you reach it quickly enough.
 
 **Suggested**
 
+- You see the ejection: you are thrown up out of the cockpit, over your burning mech. Until stage 9 you then hang in the carrier again and the mission starts over, without
+  the briefing.
 - Enemies strip the wreck while you are away. A clock shows how long is left, and the repair gets dearer as it runs.
 - If you are too late, you may meet an enemy who carries your parts.
 - The backup mech is slow, ugly and barely armed. It has one crane arm, so that it can haul parts home. It is free, so you can never be stuck

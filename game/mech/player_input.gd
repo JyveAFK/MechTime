@@ -3,6 +3,11 @@ extends Node
 ## Turns what the player presses into orders for the mech. The keys and buttons are actions in Project Settings > Input Map,
 ## for mouse and keyboard and for gamepad at once; only the mouse's movement is read here.
 
+## The mission's buttons. They work while the player steers or looks round.
+signal screen_asked
+signal use_asked
+signal launch_asked
+
 @export var nodMech: Mech
 ## Radians for each pixel the mouse moves.
 @export var fltMouseTurn: float = 0.0025
@@ -17,7 +22,8 @@ var bolPlaying: bool = false:
 	set(bolValue):
 		bolPlaying = bolValue
 		nodMech.objOrders.let_go()
-
+## The player can look round and press the mission's buttons, also when not steering: in the carrier, and thrown out of the mech.
+var bolLooking: bool = false
 
 var _bolClickSpent: bool = false # The click that caught the mouse doesn't also fire.
 var _intPad: int = -1 # The gamepad in use, or -1 for mouse and keyboard.
@@ -38,7 +44,7 @@ func _input(evtInput: InputEvent) -> void:
 
 
 func _unhandled_input(evtInput: InputEvent) -> void:
-	if not bolPlaying:
+	if not bolPlaying and not bolLooking:
 		return
 	if evtInput is InputEventMouseButton and evtInput.is_pressed() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -47,6 +53,13 @@ func _unhandled_input(evtInput: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif evtInput is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_look((evtInput as InputEventMouseMotion).screen_relative * fltMouseTurn)
+	elif evtInput.is_action_pressed("screen"):
+		screen_asked.emit()
+	elif evtInput.is_action_pressed("use"):
+		use_asked.emit()
+	elif not bolPlaying:
+		if evtInput.is_action_pressed("jetpack"):
+			launch_asked.emit()
 	elif evtInput.is_action_pressed("dash"):
 		nodMech.objOrders.bolDash = true
 	elif evtInput.is_action_pressed("punch_left"):
@@ -56,10 +69,12 @@ func _unhandled_input(evtInput: InputEvent) -> void:
 
 
 func _process(fltDelta: float) -> void:
-	if not bolPlaying:
+	if not bolPlaying and not bolLooking:
 		return
 	var vc2Look: Vector2 = Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	_look(vc2Look * vc2Look.length() * fltStickTurn * fltDelta) # Squared, so that small moves aim finely.
+	if not bolPlaying:
+		return
 	var vc2Move: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if Input.is_action_pressed("walk"):
 		vc2Move *= nodMech.resStats.fltWalkSpeed / nodMech.resStats.fltJogSpeed

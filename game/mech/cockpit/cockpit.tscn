@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://game/mech/cockpit/cockpit_damage.gd" id="6"]
 [ext_resource type="Shader" path="res://game/mech/cockpit/crack.gdshader" id="7"]
 
+[ext_resource type="PackedScene" path="res://game/mech/cockpit/mission_screen.tscn" id="8"]
+
 [sub_resource type="StandardMaterial3D" id="grey"]
 albedo_color = Color(0.42, 0.42, 0.42, 1)
 metallic = 0.3
@@ -108,7 +110,7 @@ particles_anim_loop = false
 material = SubResource("puff")
 size = Vector2(0.28, 0.28)
 
-[node name="Cockpit" type="Node3D" node_paths=PackedStringArray("nodSway", "nodSpeed", "nodHeight", "nodFuel", "nodEnergy", "nodArmourBar", "nodCompass")]
+[node name="Cockpit" type="Node3D" node_paths=PackedStringArray("nodSway", "nodSpeed", "nodHeight", "nodFuel", "nodEnergy", "nodArmourBar", "nodCompass", "nodScreen")]
 script = ExtResource("1")
 nodSway = NodePath("Sway")
 nodSpeed = NodePath("Sway/Speed")
@@ -117,13 +119,14 @@ nodFuel = NodePath("Sway/Fuel")
 nodEnergy = NodePath("Sway/Energy")
 nodArmourBar = NodePath("Sway/Armour")
 nodCompass = NodePath("Sway/Compass")
+nodScreen = NodePath("Sway/Screen")
 
 [node name="Sway" type="Node3D" parent="."]
 
 [node name="Shell" type="Node3D" parent="Sway"]
 script = ExtResource("2")
 strModelId = "mech/junker/cockpit"
-dicAttach = Dictionary[NodePath, String]({NodePath("../Speed"): "GaugeSpeed", NodePath("../Height"): "GaugeHeight", NodePath("../Fuel"): "GaugeFuel", NodePath("../Energy"): "GaugeEnergy", NodePath("../Compass"): "GaugeCompass", NodePath("../Armour"): "GaugeArmour"})
+dicAttach = Dictionary[NodePath, String]({NodePath("../Speed"): "GaugeSpeed", NodePath("../Height"): "GaugeHeight", NodePath("../Fuel"): "GaugeFuel", NodePath("../Energy"): "GaugeEnergy", NodePath("../Compass"): "GaugeCompass", NodePath("../Armour"): "GaugeArmour", NodePath("../Screen/Fold"): "ScreenMission", NodePath("../Screen/Line"): "GaugeStatus"})
 
 [node name="Dashboard" type="MeshInstance3D" parent="Sway/Shell"]
 transform = Transform3D(1.5, 0, 0, 0, 0.19919, 0.02, 0, -0.115, 0.034641, 0, -0.41, -0.8)
@@ -240,6 +243,8 @@ text = "ENERGY"
 
 [node name="Title" parent="Sway/Armour" index="5"]
 text = "ARMOUR"
+
+[node name="Screen" parent="Sway" instance=ExtResource("8")]
 
 [node name="Lamp" type="OmniLight3D" parent="Sway"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.2)
