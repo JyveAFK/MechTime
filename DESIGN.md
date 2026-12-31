@@ -56,11 +56,12 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 **Suggested**
 
 - A short hop or dash costs little fuel and a long flight empties the tank, so the jetpack is fun at any fuel level.
-- Landing on insects squashes them.
+- Landing on insects squashes them (built in stage 4).
 - With the energy bar empty you can always still punch.
 - The first gun, the autocannon, uses a little energy for each shot. When the bar is empty the guns wait until a fifth of it is back.
 - A powered punch waits for as long as the button is held, so you can fly in with it ready. The fist glows blue when it has its energy.
 - Some guns use ammunition instead of energy, so the choice of weapon changes how you use the bars.
+- A red light in the cockpit shows which side a hit came from.
 - Inside the cockpit: cracked glass at 60% armour, sparks at 40%, flickering screens and smoke at 20%.
 - Upgrades can be seen on the mech: bolted-on plates, and weapons taken from what you killed.
 
@@ -92,7 +93,10 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 
 **Suggested**
 
-- **Insects** come in swarms and punish standing still. They come from nests, which can be destroyed.
+- **Insects** come in swarms and punish standing still. They come from nests, which can be destroyed. The first kind is as tall as a mech's shin. It runs a little
+  faster than a mech jogs, also down cliffs. It circles, turns red and rears up, and then leaps at where you are standing: whoever moves gets away. It can't
+  reach a mech that is more than 8 m up. Only four attack at once.
+- A nest has six guards. Come within 150 m or shoot it, and it sends more until it is destroyed.
 - **Mechs** duel. They use cover, back off when hurt, and drop the best salvage.
 - You can lure one side into the other, and pick over what is left.
 

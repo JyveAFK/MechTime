@@ -8,6 +8,8 @@ extends Node
 @export var nodSky: NoiseTerrainSky
 @export var nodDust: MechDust
 @export var nodEffects: BattleEffects
+@export var nodDamage: MechDamage
+@export var nodCockpitDamage: CockpitDamage
 ## What the detailed ground is made of.
 @export var resGround: NoiseTerrainSurface
 
@@ -37,11 +39,16 @@ extends Node
 	set(bolValue):
 		bolDust = bolValue
 		_apply_dust()
-## Sparks, dust, fire and smoke from shots and punches.
+## Sparks, dust, fire and smoke from shots and punches, and from a damaged mech.
 @export var bolSparks: bool = true:
 	set(bolValue):
 		bolSparks = bolValue
 		_apply_sparks()
+## Scratches and burns on the mech's arms. The cockpit's cracks are always there: they show the player how bad it is.
+@export var bolMarks: bool = true:
+	set(bolValue):
+		bolMarks = bolValue
+		_apply_marks()
 
 @export_group("Shadows")
 @export var fltLongShadows: float = 1500.0
@@ -55,6 +62,7 @@ const DIC_SWITCHES: Dictionary[String, String] = {
 	"bolSmoothEdges": "smooth edges",
 	"bolDust": "dust",
 	"bolSparks": "sparks and smoke",
+	"bolMarks": "damage marks",
 }
 
 
@@ -65,6 +73,7 @@ func _ready() -> void:
 	_apply_edges()
 	_apply_dust()
 	_apply_sparks()
+	_apply_marks()
 
 
 func _apply_ground() -> void:
@@ -98,3 +107,10 @@ func _apply_dust() -> void:
 func _apply_sparks() -> void:
 	if is_node_ready():
 		nodEffects.bolOn = bolSparks
+		nodDamage.bolOn = bolSparks
+		nodCockpitDamage.bolOn = bolSparks
+
+
+func _apply_marks() -> void:
+	if is_node_ready():
+		nodDamage.bolMarks = bolMarks

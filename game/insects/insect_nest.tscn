@@ -1,0 +1,218 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/insects/insect_nest.gd" id="1"]
+[ext_resource type="Script" path="res://game/combat/armour.gd" id="3"]
+[ext_resource type="Script" path="res://addons/model_override/model_slot.gd" id="slot"]
+
+[sub_resource type="StandardMaterial3D" id="shell"]
+albedo_color = Color(0.13, 0.16, 0.2, 1)
+metallic = 0.25
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="limb"]
+albedo_color = Color(0.3, 0.24, 0.16, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+albedo_color = Color(0.5, 0.9, 0.1, 1)
+emission_enabled = true
+emission = Color(0.45, 0.9, 0.08, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="hitflash"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.6, 0.55, 0.3, 1)
+
+[sub_resource type="Gradient" id="round"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="roundtex"]
+gradient = SubResource("round")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.35), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="growtex"]
+curve = SubResource("grow")
+
+[sub_resource type="StandardMaterial3D" id="puff"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("roundtex")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+roughness = 1.0
+metallic_specular = 0.0
+proximity_fade_enabled = true
+proximity_fade_distance = 1.0
+
+[sub_resource type="Gradient" id="smoke_c"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(0.12, 0.1, 0.09, 0, 0.12, 0.1, 0.09, 0.7, 0.3, 0.28, 0.26, 0)
+
+[sub_resource type="GradientTexture1D" id="smoke_t"]
+gradient = SubResource("smoke_c")
+
+[sub_resource type="ParticleProcessMaterial" id="smoke"]
+angle_min = 0.0
+angle_max = 360.0
+emission_shape = 1
+emission_sphere_radius = 0.6
+direction = Vector3(0, 1, 0)
+spread = 15
+initial_velocity_min = 2
+initial_velocity_max = 5
+gravity = Vector3(0, 1.5, 0)
+damping_min = 0.5
+damping_max = 0.75
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("growtex")
+color_ramp = SubResource("smoke_t")
+
+[sub_resource type="QuadMesh" id="smokemesh"]
+material = SubResource("puff")
+size = Vector2(4, 4)
+
+[sub_resource type="SphereMesh" id="ball"]
+material = SubResource("shell")
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="spire"]
+material = SubResource("limb")
+top_radius = 0.12
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+rings = 1
+
+[sub_resource type="SphereMesh" id="hole"]
+material = SubResource("glow")
+radial_segments = 14
+rings = 7
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 9.0
+radius = 4.8
+
+[node name="InsectNest" type="StaticBody3D" node_paths=PackedStringArray("nodArmour", "nodShape", "nodWhole", "nodRuin", "nodSmoke")]
+script = ExtResource("1")
+nodArmour = NodePath("Armour")
+nodShape = NodePath("Shape")
+nodWhole = NodePath("Whole")
+nodRuin = NodePath("Ruin")
+nodSmoke = NodePath("Smoke")
+matFlash = SubResource("hitflash")
+
+[node name="Armour" type="Node" parent="."]
+script = ExtResource("3")
+fltMost = 480.0
+bolFlesh = true
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+shape = SubResource("shape")
+
+[node name="Whole" type="Node3D" parent="."]
+script = ExtResource("slot")
+strModelId = "insect/nest"
+
+[node name="Mound" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(11, 0, 0, 0, 9, 0, 0, 0, 11, 0, 0.8, 0)
+mesh = SubResource("ball")
+
+[node name="Spire1" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(4.4919, -0.53968, 0, 0.26984, 8.9838, 0, 0, 0, 4.5, 0, 5.5, 0)
+mesh = SubResource("spire")
+
+[node name="Spire2" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(2.9067, -1.4844, 0, 0.73687, 5.7717, -0.35914, 0.088852, 0.69594, 2.9784, -3, 3.5, 1.5)
+mesh = SubResource("spire")
+
+[node name="Spire3" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(2.713, 1.6081, 0, -0.68495, 6.2272, -0.41843, -0.10352, 0.94115, 2.7686, 2.8, 3.75, 1.8)
+mesh = SubResource("spire")
+
+[node name="Spire4" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(2.587, 0.54908, 0, -0.24797, 5.2281, 0.76835, 0.076707, -1.6172, 2.4839, 1.5, 3.25, -3)
+mesh = SubResource("spire")
+
+[node name="Spire5" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(2.3522, -0.99335, 0, 0.46198, 4.748, 0.59377, -0.11796, -1.2124, 2.3254, -2.2, 3, -2.6)
+mesh = SubResource("spire")
+
+[node name="Hole1" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 0, 1.6, 5.05)
+mesh = SubResource("hole")
+
+[node name="Hole2" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 3.5182, 2.5, 2.8057)
+mesh = SubResource("hole")
+
+[node name="Hole3" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 3.851, 3.4, -0.87896)
+mesh = SubResource("hole")
+
+[node name="Hole4" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 2.1911, 1.6, -4.5499)
+mesh = SubResource("hole")
+
+[node name="Hole5" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -1.9525, 2.5, -4.0544)
+mesh = SubResource("hole")
+
+[node name="Hole6" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -3.851, 3.4, -0.87896)
+mesh = SubResource("hole")
+
+[node name="Hole7" type="MeshInstance3D" parent="Whole"]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, -3.9482, 1.6, 3.1486)
+mesh = SubResource("hole")
+
+[node name="Ruin" type="Node3D" parent="."]
+visible = false
+
+[node name="Mound" type="MeshInstance3D" parent="Ruin"]
+transform = Transform3D(11.5, 0, 0, 0, 2.8, 0, 0, 0, 11.5, 0, -0.3, 0)
+mesh = SubResource("ball")
+
+[node name="Stump1" type="MeshInstance3D" parent="Ruin"]
+transform = Transform3D(2.3777, 0.24457, 0, -0.3093, 1.6914, -0.76036, -0.10331, 0.56498, 2.2764, 1.2851, 0.9, 3.0395)
+mesh = SubResource("spire")
+
+[node name="Stump2" type="MeshInstance3D" parent="Ruin"]
+transform = Transform3D(2.2556, 0.95672, 0, -0.81968, 2.6303, 0.072007, 0.024604, -0.078952, 2.3989, 3.2878, 0.9, -0.28293)
+mesh = SubResource("spire")
+
+[node name="Stump3" type="MeshInstance3D" parent="Ruin"]
+transform = Transform3D(2.3925, 0.14245, 0, -0.179, 1.6911, 0.80244, 0.063502, -0.59995, 2.2619, 0.74692, 0.9, -3.2144)
+mesh = SubResource("spire")
+
+[node name="Stump4" type="MeshInstance3D" parent="Ruin"]
+transform = Transform3D(2.293, -0.82679, 0, 0.69714, 2.6316, 0.4313, -0.12736, -0.48075, 2.3609, -2.8262, 0.9, -1.7037)
+mesh = SubResource("spire")
+
+[node name="Stump5" type="MeshInstance3D" parent="Ruin"]
+transform = Transform3D(2.3166, -0.47053, 0, 0.61095, 1.692, -0.54538, 0.14256, 0.39481, 2.3372, -2.4936, 0.9, 2.1614)
+mesh = SubResource("spire")
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 2.4
+visibility_aabb = AABB(-25, -25, -25, 50, 50, 50)
+process_material = SubResource("smoke")
+draw_pass_1 = SubResource("smokemesh")

@@ -9,7 +9,7 @@ extends Node
 ## Radians per second with the stick all the way over.
 @export var fltStickTurn: float = 2.6
 @export var bolInvertLook: bool = false
-## The gamepad shakes with shots and punches.
+## The gamepad shakes with shots, punches and hits.
 @export var bolRumble: bool = true
 
 ## Whether the player steers. Off while the valley loads.
@@ -26,6 +26,8 @@ var _intPad: int = -1 # The gamepad in use, or -1 for mouse and keyboard.
 func _ready() -> void:
 	nodMech.nodArms.fired.connect(func(_bolLeft: bool) -> void: _rumble(0.35, 0.15, 0.07))
 	nodMech.nodArms.fist_landed.connect(func(_bolLeft: bool, bolPowered: bool) -> void: _rumble(1.0, 1.0 if bolPowered else 0.6, 0.3 if bolPowered else 0.18))
+
+	nodMech.nodArmour.hurt.connect(func(_objHit: Hit) -> void: _rumble(0.6, 0.5, 0.15))
 
 
 func _input(evtInput: InputEvent) -> void:

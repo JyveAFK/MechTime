@@ -7,6 +7,8 @@ signal hurt(objHit: Hit)
 signal broke(objHit: Hit)
 
 @export var fltMost: float = 100.0
+## It splashes when it is hit, rather than sparks.
+@export var bolFlesh: bool = false
 
 var fltLeft: float = 0.0
 

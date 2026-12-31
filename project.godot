@@ -373,6 +373,12 @@ punch_right={
 )]
 }
 
+[layer_names]
+
+3d_physics/layer_1="Solid things"
+3d_physics/layer_2="Insects"
+3d_physics/layer_3="Mechs"
+
 [rendering]
 
 anti_aliasing/quality/msaa_3d=1

@@ -17,6 +17,8 @@ signal started
 ## Where its shots and punches go, and what it bumps into.
 @export var nodBattle: Battle
 @export var nodArms: MechArms
+## What it can take. Under its hull, the body that its enemies hit.
+@export var nodArmour: Armour
 ## Where the pilot's eyes are. Only the player's own orders turn it: nothing else ever tilts or shakes it, for VR.
 @export var nodHead: Node3D
 ## Holds the cockpit. At the same height as the head, but it doesn't turn up and down with it.
@@ -60,6 +62,8 @@ func start(vc2Place: Vector2, vc2Look: Vector2, bolMoving: bool) -> void:
 	fltFuel = 1.0
 	fltEnergy = 1.0
 	bolSpent = false
+	nodArmour.fltMost = resStats.fltArmour
+	nodArmour.mend()
 	_fltEnergyWait = 0.0
 	bolJetOn = false
 	_fltDashLeft = 0.0
@@ -129,6 +133,7 @@ func step(fltDelta: float) -> void:
 		if bolFlew:
 			_fltStride = 0.0
 			landed.emit(maxf(fltFall, 0.0))
+			_stomp(fltFall)
 		_count_steps()
 		if not bolJetOn:
 			fltFuel = minf(fltFuel + fltDelta / resStats.fltRefillTime, 1.0)
@@ -152,6 +157,17 @@ func _keep_out() -> void:
 	var fltHeight: float = nodGround.get_height(objMover.vc3Position.x, objMover.vc3Position.z)
 	if objMover.bolOnGround or objMover.vc3Position.y < fltHeight:
 		objMover.vc3Position.y = fltHeight
+
+
+## Squashes what is under its feet.
+func _stomp(fltFall: float) -> void:
+	if nodBattle == null or fltFall < resStats.fltStompSpeed:
+		return
+	for objHit: Hit in nodBattle.find_touched(objMover.vc3Position, resStats.fltStompSize, Battle.INT_INSECTS):
+		if objHit.nodBody != null:
+			objHit.vc3Way = -objHit.vc3Normal
+			objHit.fltDamage = resStats.fltStompDamage
+			nodBattle.deal(objHit)
 
 
 func _fill_energy(fltDelta: float) -> void:

@@ -11,6 +11,13 @@ extends Resource
 @export var fltSteepest: float = 45.0
 @export var fltEyeHeight: float = 8.0
 
+@export_group("Armour")
+@export var fltArmour: float = 100.0
+## Coming down faster than this, in metres per second, squashes the insects within fltStompSize metres.
+@export var fltStompSpeed: float = 6.0
+@export var fltStompSize: float = 4.0
+@export var fltStompDamage: float = 60.0
+
 @export_group("Jetpack")
 ## The speed it leaves the ground with when the jetpack is pressed. A tap is a hop.
 @export var fltHopSpeed: float = 13.0

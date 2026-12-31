@@ -14,9 +14,18 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
 
 - `battle.tscn` + `battle.gd` (`Battle`): flies the shots, finds what a line or a fist meets, and **deals out all damage** (`deal()`). `hit.gd` (`Hit`) is one
   thing hitting another.
-- `armour.gd` (`Armour`): how much something can take. **To make a thing that can be hit:** a physics body with an `Armour` node under it.
-- `battle_effects.gd` (`BattleEffects`): sparks, dust, fire and smoke. The particles themselves are in `battle.tscn`.
-- `practice_target.tscn` + `practice_target.gd` (`PracticeTarget`): something to hit until there are enemies. Placed under `Targets` in `main.tscn`.
+- `armour.gd` (`Armour`): how much something can take. **To make a thing that can be hit:** a physics body with an `Armour` node under it, on one of the
+  physics layers named in `Battle`: solid things, insects or mechs. The player's shots don't meet mechs yet.
+- `battle_effects.gd` (`BattleEffects`): sparks, dust, fire, smoke and goo. The particles themselves are in `battle.tscn`.
+- `practice_target.tscn` + `practice_target.gd` (`PracticeTarget`): something to practise on at the drop. Placed under `Targets` in `main.tscn`.
+
+**`insects/`**
+
+- `swarmer.tres` + `insect_stats.gd` (`InsectStats`): **every number of the insect**: speed, sight, leap, bite. `swarmer.tscn` + `insect.gd` (`Insect`): one insect
+  and what it does.
+- `swarm.gd` (`Swarm`): makes, moves and reuses all of them, and decides how many attack at once. **What they attack is its `nodPreyArray`**: any physics body with an
+  `Armour`, so enemy mechs can join it later.
+- `insect_nest.tscn` + `insect_nest.gd` (`InsectNest`): sends them out until it is destroyed. The nests stand under `Nests` in `main.tscn`: only their x and z count.
 
 **`weapons/`**
 
@@ -25,10 +34,15 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
 **`mech/`**
 
 - `mech.tscn` + `mech.gd` (`Mech`): the player's mech: walking, jogging, dash, jetpack and fuel. Does what its orders ask, and says `stepped`, `landed` and `dashed`.
-- `junker.tres` + `mech_stats.gd` (`MechStats`): **every number of how it moves**, its energy, aim and punches, to tune in the inspector.
+- `junker.tres` + `mech_stats.gd` (`MechStats`): **every number of how it moves**, its energy, aim, punches and armour, to tune in the inspector.
 - `mech_orders.gd` (`MechOrders`): what a mech is asked to do. `player_input.gd` (`PlayerInput`): fills it in from the keys, mouse and gamepad. Which key does what is in
   Project Settings > Input Map; the mouse's and stick's speed is on the `PlayerInput` node in `main.tscn`.
 - `mech_dust.gd` (`MechDust`): dust from its feet and jetpack.
+
+**`mech/damage/`**
+
+- `mech_damage.gd` (`MechDamage`): marks, smoke and fire outside. The marks are `Decal`s in `junker_arms.tscn`, in the groups `marks_left` and `marks_right`; their
+  pictures are `scratches.png` and `scorch.png`.
 
 **`mech/arms/`**
 
@@ -39,6 +53,7 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
 **`mech/cockpit/`**
 
 - `cockpit.tscn` + `cockpit.gd` (`Cockpit`): the room round the player's eyes: sways with the mech's weight (its numbers are in the inspector) and feeds the gauges.
+- `cockpit_damage.gd` (`CockpitDamage`): the red light where you are hit, cracks (`crack.gdshader`), sparks, smoke and gauges that drop out.
 - `dial.tscn` (`CockpitDial`), `bar.tscn` (`CockpitBar`), `compass.tscn` (`CockpitCompass`): the gauges, each with its script.
 
 **`valley/`**
@@ -60,6 +75,9 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
 - `mech_test.gd`: how the mech moves, what its fuel does, and that keys and gamepad reach it, on made-up ground. Takes seconds. Run it after a change to `mech/`.
 - `combat_test.gd`: aiming, guns, punches, energy and targets, on made-up ground. Takes seconds. Run it after a change to `combat/`, `weapons/` or `mech/`.
   `godot --headless --fixed-fps 60 --path . -s tools/combat_test.gd`
+- `insect_test.gd`: nests, hunting, leaping, cliffs, how long a mech lasts among 40, and what damage shows. Takes seconds. Run it after a change to `insects/`,
+  `mech/damage/` or `mech/cockpit/`. `godot --headless --fixed-fps 60 --path . -s tools/insect_test.gd`
+- `insect_shots.gd`: saves pictures of insects, a nest and a damaged mech on plain ground (needs a display). Takes a minute without a graphics card.
 - `combat_shots.gd`: saves pictures of guns, punches and blasts on plain ground (needs a display). Takes a minute without a graphics card.
 - `mech_shots.gd`: saves pictures of the cockpit and the dust on plain ground (needs a display). Takes seconds.
 - `valley_map.gd`: draws the valley from above with a grid, for finding places in it.
@@ -84,12 +102,14 @@ instead of the placeholder. Git ignores the whole folder.
 | --- | --- | --- |
 | `prop/fuel_drum` | `game/props/fuel_drum.tscn` | 2 m tall, 1.5 m across, origin at the base |
 | `prop/extraction_pad` | `game/props/extraction_pad.tscn` | 40 m across, 0.2 m tall, origin at the base. Keep it flat: feet stand on the ground under it |
-| `mech/junker/cockpit` | `game/mech/cockpit/cockpit.tscn` | 1.8 m wide, 1.9 m tall. Its origin is the pilot's **eyes**, not the base. Empties called `GaugeSpeed`, `GaugeHeight`, `GaugeFuel`, `GaugeEnergy` and `GaugeCompass`, facing +Z, move the gauges to where you want them |
+| `mech/junker/cockpit` | `game/mech/cockpit/cockpit.tscn` | 1.8 m wide, 1.9 m tall. Its origin is the pilot's **eyes**, not the base. Empties called `GaugeSpeed`, `GaugeHeight`, `GaugeFuel`, `GaugeEnergy`, `GaugeArmour` and `GaugeCompass`, facing +Z, move the gauges to where you want them |
 | `mech/junker/arm_left`, `arm_right` | `game/mech/arms/junker_arms.tscn` | 2.3 m long. Its origin is the **shoulder**, and it points to -Z. An empty called `Hand` says where the gun goes |
 | `mech/junker/crane_left_upper`, `crane_right_upper` | the same | 6.5 m from the shoulder (origin) to the elbow, along -Z |
 | `mech/junker/crane_left_lower`, `crane_right_lower` | the same | 7.5 m from the elbow (origin) to the wrist, along -Z. Other lengths: `fltUpper` and `fltLower` on the crane |
 | `mech/junker/crane_left_fist`, `crane_right_fist` | the same | About 2.5 m. Its origin is the wrist |
 | `weapon/autocannon` | `game/weapons/autocannon.tscn` | 4 m long, along -Z. Its origin is where the hand holds it. An empty called `Muzzle` is where shots come out |
+| `insect/swarmer` | `game/insects/swarmer.tscn` | About 4.5 m long and 2.5 m tall, facing -Z, origin at the base. If it has an animation, choose the walk in the dock; the game sets its pace |
+| `insect/nest` | `game/insects/insect_nest.tscn` | 11 m across, 10 m tall, origin at the base. Put some of it below the origin, as the ground slopes |
 | `prop/practice_target` | `game/combat/practice_target.tscn` | 7 m tall, 3 m across, origin at the base |
 
 An id made from code with `ModelOverride.instantiate()` also needs a line in `model_placeholders.cfg`, which the dock writes. There are none yet.

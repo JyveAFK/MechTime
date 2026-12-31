@@ -12,6 +12,14 @@ signal dealt(objHit: Hit)
 @export var nodTracers: MultiMeshInstance3D
 @export var fltTracerLength: float = 9.0
 
+## Which physics layers things are on (their names are in Project Settings > Layer Names): solid things that a mech can't walk through,
+## insects, and mechs.
+const INT_THINGS: int = 1
+const INT_INSECTS: int = 2
+const INT_MECHS: int = 4
+## What the player's shots and fists meet.
+const INT_TARGETS: int = INT_THINGS | INT_INSECTS
+
 const _INT_MOST_SHOTS: int = 256
 
 class Shot:
@@ -38,7 +46,7 @@ func find_hit(vc3From: Vector3, vc3To: Vector3) -> Hit:
 	var vc3End: Vector3 = vc3To if vc3Ground == Vector3.INF else vc3Ground
 	var objHit: Hit = null
 	if vc3From != vc3End:
-		var qryLine: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(vc3From, vc3End)
+		var qryLine: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(vc3From, vc3End, INT_TARGETS)
 		qryLine.hit_from_inside = true
 		var dicFound: Dictionary = get_world_3d().direct_space_state.intersect_ray(qryLine)
 		if not dicFound.is_empty():
@@ -52,11 +60,11 @@ func find_hit(vc3From: Vector3, vc3To: Vector3) -> Hit:
 	return objHit
 
 
-## Everything that a ball touches, such as a fist. Empty = nothing.
-func find_touched(vc3Middle: Vector3, fltRadius: float) -> Array[Hit]:
+## Everything on these layers that a ball touches, such as a fist, or else the ground. Empty = nothing.
+func find_touched(vc3Middle: Vector3, fltRadius: float, intLayers: int = INT_TARGETS) -> Array[Hit]:
 	var objHitArray: Array[Hit] = []
 	_shpBall.radius = fltRadius
-	for dicFound: Dictionary in get_world_3d().direct_space_state.intersect_shape(_ask(_shpBall, vc3Middle)):
+	for dicFound: Dictionary in get_world_3d().direct_space_state.intersect_shape(_ask(_shpBall, vc3Middle, intLayers)):
 		var nodBody: PhysicsBody3D = dicFound["collider"] as PhysicsBody3D
 		if nodBody == null:
 			continue
@@ -70,11 +78,11 @@ func find_touched(vc3Middle: Vector3, fltRadius: float) -> Array[Hit]:
 	return objHitArray
 
 
-## How far something with feet here has to move to stand clear of every body. Zero = it does already.
+## How far something with feet here has to move to stand clear of every solid thing. Zero = it does already.
 func find_way_out(vc3Feet: Vector3, fltRadius: float, fltHeight: float) -> Vector3:
 	_shpMech.radius = fltRadius
 	_shpMech.height = maxf(fltHeight, fltRadius * 2.0)
-	var vc3PairArray: Array[Vector3] = get_world_3d().direct_space_state.collide_shape(_ask(_shpMech, vc3Feet + Vector3.UP * _shpMech.height * 0.5), 8)
+	var vc3PairArray: Array[Vector3] = get_world_3d().direct_space_state.collide_shape(_ask(_shpMech, vc3Feet + Vector3.UP * _shpMech.height * 0.5, INT_THINGS), 8)
 	var vc3Out: Vector3 = Vector3.ZERO
 	for intPair: int in range(0, vc3PairArray.size(), 2): # The deepest point of the one, then of the other.
 		var vc3This: Vector3 = vc3PairArray[intPair + 1] - vc3PairArray[intPair]
@@ -145,8 +153,9 @@ func _process(_fltDelta: float) -> void:
 		nodTracers.multimesh.set_instance_transform(intShot, Transform3D(basWay.scaled_local(Vector3(1.0, 1.0, fltLong)), vc3Head - vc3Way * fltLong * 0.5))
 
 
-func _ask(shpAny: Shape3D, vc3Middle: Vector3) -> PhysicsShapeQueryParameters3D:
+func _ask(shpAny: Shape3D, vc3Middle: Vector3, intLayers: int) -> PhysicsShapeQueryParameters3D:
 	var qryShape: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	qryShape.shape = shpAny
 	qryShape.transform = Transform3D(Basis.IDENTITY, vc3Middle)
+	qryShape.collision_mask = intLayers
 	return qryShape
