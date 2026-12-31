@@ -1,6 +1,6 @@
 class_name BattleEffects
 extends Node3D
-## Sparks, dust, fire and smoke where something is hit or blows up. The particles are the children in battle.tscn; a few copies of each
+## Sparks, dust, fire, smoke and goo where something is hit or blows up. The particles are the children in battle.tscn; a few copies of each
 ## are made at the start and used in turn. The flash of light stays when the rest is switched off.
 
 @export var nodSparks: GPUParticles3D
@@ -9,6 +9,8 @@ extends Node3D
 @export var nodPower: GPUParticles3D
 @export var nodFire: GPUParticles3D
 @export var nodSmoke: GPUParticles3D
+## What insects are full of.
+@export var nodGoo: GPUParticles3D
 @export var nodFlash: OmniLight3D
 ## How many of each can be seen at once.
 @export var intCopies: int = 6
@@ -23,7 +25,7 @@ var _fltFlashLeft: float = 0.0
 
 
 func _ready() -> void:
-	for nodKind: GPUParticles3D in [nodSparks, nodDust, nodPower, nodFire, nodSmoke]:
+	for nodKind: GPUParticles3D in [nodSparks, nodDust, nodPower, nodFire, nodSmoke, nodGoo]:
 		_dicCopies[nodKind] = [nodKind]
 		_dicNext[nodKind] = 0
 		for intCopy: int in intCopies - 1:
@@ -42,6 +44,8 @@ func show_hit(objHit: Hit) -> void:
 	var fltSize: float = 1.0 if objHit.bolFist else 0.45
 	if objHit.nodBody == null:
 		_burst(nodDust, objHit.vc3Place, objHit.vc3Normal, fltSize)
+	elif Armour.of(objHit.nodBody) != null and Armour.of(objHit.nodBody).bolFlesh:
+		_burst(nodGoo, objHit.vc3Place, objHit.vc3Normal, fltSize * 0.6)
 	else:
 		_burst(nodSparks, objHit.vc3Place, objHit.vc3Normal, fltSize)
 	if objHit.bolPowered:
@@ -54,6 +58,16 @@ func show_blast(vc3Place: Vector3) -> void:
 	_burst(nodSmoke, vc3Place, Vector3.UP, 1.0)
 	_burst(nodSparks, vc3Place, Vector3.UP, 1.0)
 	_flash(vc3Place + Vector3.UP * 2.0, Color(1.0, 0.6, 0.25), 16.0)
+
+
+## An insect bursts.
+func show_splat(vc3Place: Vector3) -> void:
+	_burst(nodGoo, vc3Place, Vector3.UP, 1.0)
+
+
+## Something comes out of the ground.
+func show_dig(vc3Place: Vector3) -> void:
+	_burst(nodDust, vc3Place, Vector3.UP, 1.0)
 
 
 ## fltPart = how many of its particles, 0 to 1.

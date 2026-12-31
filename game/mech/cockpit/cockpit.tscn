@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://game/mech/cockpit/dial.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/mech/cockpit/bar.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/mech/cockpit/compass.tscn" id="5"]
+[ext_resource type="Script" path="res://game/mech/cockpit/cockpit_damage.gd" id="6"]
+[ext_resource type="Shader" path="res://game/mech/cockpit/crack.gdshader" id="7"]
 
 [sub_resource type="StandardMaterial3D" id="grey"]
 albedo_color = Color(0.42, 0.42, 0.42, 1)
@@ -24,13 +26,96 @@ size = Vector3(1, 1, 1)
 material = SubResource("dark")
 size = Vector3(1, 1, 1)
 
-[node name="Cockpit" type="Node3D" node_paths=PackedStringArray("nodSway", "nodSpeed", "nodHeight", "nodFuel", "nodEnergy", "nodCompass")]
+[sub_resource type="Gradient" id="round"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="roundtex"]
+gradient = SubResource("round")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="crack"]
+shader = ExtResource("7")
+
+[sub_resource type="QuadMesh" id="crackquad"]
+material = SubResource("crack")
+
+[sub_resource type="StandardMaterial3D" id="dead"]
+albedo_color = Color(0.02, 0.02, 0.02, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="spark"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="Gradient" id="sparks_c"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.95, 0.7, 1, 1, 0.55, 0.15, 1, 0.8, 0.15, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="sparks_t"]
+gradient = SubResource("sparks_c")
+
+[sub_resource type="ParticleProcessMaterial" id="sparks"]
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0.6)
+spread = 50
+initial_velocity_min = 0.6
+initial_velocity_max = 2.0
+gravity = Vector3(0, -5, 0)
+scale_min = 0.5
+scale_max = 1.2
+color_ramp = SubResource("sparks_t")
+
+[sub_resource type="BoxMesh" id="sparkmesh"]
+material = SubResource("spark")
+size = Vector3(0.0025, 0.03, 0.0025)
+
+[sub_resource type="Gradient" id="smoke_c"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(0.25, 0.23, 0.21, 0, 0.25, 0.23, 0.21, 0.22, 0.3, 0.28, 0.26, 0)
+
+[sub_resource type="GradientTexture1D" id="smoke_t"]
+gradient = SubResource("smoke_c")
+
+[sub_resource type="ParticleProcessMaterial" id="smoke"]
+angle_max = 360.0
+emission_shape = 3
+emission_box_extents = Vector3(0.55, 0.01, 0.02)
+direction = Vector3(0, 1, 0)
+spread = 12
+initial_velocity_min = 0.15
+initial_velocity_max = 0.35
+gravity = Vector3(0, 0.05, 0)
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("smoke_t")
+
+[sub_resource type="StandardMaterial3D" id="puff"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("roundtex")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="smokemesh"]
+material = SubResource("puff")
+size = Vector2(0.28, 0.28)
+
+[node name="Cockpit" type="Node3D" node_paths=PackedStringArray("nodSway", "nodSpeed", "nodHeight", "nodFuel", "nodEnergy", "nodArmourBar", "nodCompass")]
 script = ExtResource("1")
 nodSway = NodePath("Sway")
 nodSpeed = NodePath("Sway/Speed")
 nodHeight = NodePath("Sway/Height")
 nodFuel = NodePath("Sway/Fuel")
 nodEnergy = NodePath("Sway/Energy")
+nodArmourBar = NodePath("Sway/Armour")
 nodCompass = NodePath("Sway/Compass")
 
 [node name="Sway" type="Node3D" parent="."]
@@ -38,7 +123,7 @@ nodCompass = NodePath("Sway/Compass")
 [node name="Shell" type="Node3D" parent="Sway"]
 script = ExtResource("2")
 strModelId = "mech/junker/cockpit"
-dicAttach = Dictionary[NodePath, String]({NodePath("../Speed"): "GaugeSpeed", NodePath("../Height"): "GaugeHeight", NodePath("../Fuel"): "GaugeFuel", NodePath("../Energy"): "GaugeEnergy", NodePath("../Compass"): "GaugeCompass"})
+dicAttach = Dictionary[NodePath, String]({NodePath("../Speed"): "GaugeSpeed", NodePath("../Height"): "GaugeHeight", NodePath("../Fuel"): "GaugeFuel", NodePath("../Energy"): "GaugeEnergy", NodePath("../Compass"): "GaugeCompass", NodePath("../Armour"): "GaugeArmour"})
 
 [node name="Dashboard" type="MeshInstance3D" parent="Sway/Shell"]
 transform = Transform3D(1.5, 0, 0, 0, 0.19919, 0.02, 0, -0.115, 0.034641, 0, -0.41, -0.8)
@@ -143,11 +228,18 @@ transform = Transform3D(0.85, 0, 0, 0, 0.73612, 0.425, 0, -0.425, 0.73612, -0.52
 [node name="Energy" parent="Sway" instance=ExtResource("4")]
 transform = Transform3D(0.85, 0, 0, 0, 0.73612, 0.425, 0, -0.425, 0.73612, 0.52, -0.38261, -0.77656)
 
+[node name="Armour" parent="Sway" instance=ExtResource("4")]
+transform = Transform3D(0.85, 0, 0, 0, 0.73612, 0.425, 0, -0.425, 0.73612, -0.52, -0.46228, -0.73056)
+fltLow = 0.3
+
 [node name="Title" parent="Sway/Fuel" index="5"]
 text = "FUEL"
 
 [node name="Title" parent="Sway/Energy" index="5"]
 text = "ENERGY"
+
+[node name="Title" parent="Sway/Armour" index="5"]
+text = "ARMOUR"
 
 [node name="Lamp" type="OmniLight3D" parent="Sway"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.2)
@@ -155,5 +247,71 @@ light_color = Color(1, 0.8, 0.55, 1)
 light_energy = 0.35
 omni_range = 2.0
 
+[node name="Damage" type="Node3D" parent="Sway" node_paths=PackedStringArray("nodCockpit", "nodCrackArray", "nodSparks", "nodSparkLight", "nodSmoke", "nodHitLight", "nodLamp")]
+script = ExtResource("6")
+nodCockpit = NodePath("../..")
+nodCrackArray = [NodePath("Crack1"), NodePath("Crack2"), NodePath("Crack3")]
+nodSparks = NodePath("Sparks")
+nodSparkLight = NodePath("SparkLight")
+nodSmoke = NodePath("Smoke")
+nodHitLight = NodePath("HitLight")
+nodLamp = NodePath("../Lamp")
+matDead = SubResource("dead")
+
+[node name="Crack1" type="MeshInstance3D" parent="Sway/Damage"]
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 1, 0.42, 0.3, -0.93)
+visible = false
+cast_shadow = 0
+mesh = SubResource("crackquad")
+instance_shader_parameters/fltSeed = 1.0
+
+[node name="Crack2" type="MeshInstance3D" parent="Sway/Damage"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.5, 0.08, -0.93)
+visible = false
+cast_shadow = 0
+mesh = SubResource("crackquad")
+instance_shader_parameters/fltSeed = 2.0
+
+[node name="Crack3" type="MeshInstance3D" parent="Sway/Damage"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 1, -0.12, 0.42, -0.93)
+visible = false
+cast_shadow = 0
+mesh = SubResource("crackquad")
+instance_shader_parameters/fltSeed = 3.0
+
+[node name="Sparks" type="GPUParticles3D" parent="Sway/Damage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.31, -0.84)
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+process_material = SubResource("sparks")
+draw_pass_1 = SubResource("sparkmesh")
+
+[node name="SparkLight" type="OmniLight3D" parent="Sway/Damage"]
+visible = false
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.2
+omni_range = 1.2
+
+[node name="Smoke" type="GPUParticles3D" parent="Sway/Damage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.86)
+cast_shadow = 0
+emitting = false
+amount = 22
+lifetime = 2.6
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+process_material = SubResource("smoke")
+draw_pass_1 = SubResource("smokemesh")
+
+[node name="HitLight" type="OmniLight3D" parent="Sway/Damage"]
+visible = false
+light_color = Color(1, 0.08, 0.02, 1)
+omni_range = 1.6
+
 [editable path="Sway/Fuel"]
 [editable path="Sway/Energy"]
+[editable path="Sway/Armour"]

@@ -11,6 +11,7 @@ extends Node3D
 @export var nodHeight: CockpitDial
 @export var nodFuel: CockpitBar
 @export var nodEnergy: CockpitBar
+@export var nodArmourBar: CockpitBar
 @export var nodCompass: CockpitCompass
 
 @export_group("Weight")
@@ -27,6 +28,8 @@ extends Node3D
 ## How hard a shot and a landing punch knock it back.
 @export var fltShotKick: float = 0.07
 @export var fltPunchKick: float = 0.45
+## How hard being hit knocks it, for each point of damage.
+@export var fltHitKick: float = 0.12
 @export var fltShiver: float = 0.0012
 ## How stiff the springs are, and how soon they come to rest (1 = without swinging past it).
 @export var fltStiff: float = 11.0
@@ -55,6 +58,7 @@ func _ready() -> void:
 		(nodPart as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	nodMech.stepped.connect(_on_stepped)
 	nodMech.landed.connect(_on_landed)
+	nodMech.nodArmour.hurt.connect(_on_hurt)
 	nodMech.nodArms.fired.connect(_on_fired)
 	nodMech.nodArms.swung.connect(_on_swung)
 	nodMech.nodArms.fist_landed.connect(_on_fist_landed)
@@ -101,6 +105,7 @@ func _show_gauges() -> void:
 	nodHeight.fltValue = nodMech.get_clearance()
 	nodFuel.fltValue = nodMech.fltFuel
 	nodEnergy.fltValue = nodMech.fltEnergy
+	nodArmourBar.fltValue = nodMech.nodArmour.fltLeft / nodMech.nodArmour.fltMost
 	nodCompass.show_way(nodMech.objOrders.fltYaw, strPlace, vc3Place - nodMech.position)
 
 
@@ -112,6 +117,13 @@ func _on_stepped(bolLeft: bool) -> void:
 func _on_landed(fltSpeed: float) -> void:
 	_vc3OffSpeed.y -= minf(fltSpeed, 40.0) * fltLandDip
 	_vc3TiltSpeed.x -= minf(fltSpeed, 40.0) * 0.012
+
+
+func _on_hurt(objHit: Hit) -> void:
+	var vc3Way: Vector3 = objHit.vc3Way.rotated(Vector3.UP, -nodMech.objOrders.fltYaw)
+	var fltKick: float = minf(objHit.fltDamage * fltHitKick, 1.2)
+	_vc3OffSpeed += Vector3(vc3Way.x, 0.2, vc3Way.z) * fltKick
+	_vc3TiltSpeed += Vector3(vc3Way.z, 0.0, -vc3Way.x) * fltKick
 
 
 func _on_fired(bolLeft: bool) -> void:

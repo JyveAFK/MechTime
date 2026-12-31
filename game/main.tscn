@@ -14,8 +14,11 @@
 [ext_resource type="PackedScene" path="res://game/props/extraction_pad.tscn" id="11_pad"]
 [ext_resource type="PackedScene" path="res://game/combat/battle.tscn" id="13_battle"]
 [ext_resource type="PackedScene" path="res://game/combat/practice_target.tscn" id="14_target"]
+[ext_resource type="Script" path="res://game/insects/swarm.gd" id="15_swarm"]
+[ext_resource type="PackedScene" path="res://game/insects/swarmer.tscn" id="16_insect"]
+[ext_resource type="PackedScene" path="res://game/insects/insect_nest.tscn" id="17_nest"]
 
-[node name="Main" type="Node3D" node_paths=PackedStringArray("nodTerrain", "nodMech", "nodInput", "nodCockpit", "nodSwitches", "nodExtraction", "nodTargets", "lblInfo")]
+[node name="Main" type="Node3D" node_paths=PackedStringArray("nodTerrain", "nodMech", "nodInput", "nodCockpit", "nodSwitches", "nodExtraction", "nodTargets", "nodSwarm", "nodNests", "lblInfo")]
 script = ExtResource("1_main")
 nodTerrain = NodePath("NoiseTerrain")
 nodMech = NodePath("Mech")
@@ -24,16 +27,20 @@ nodCockpit = NodePath("Mech/Seat/Cockpit")
 nodSwitches = NodePath("GraphicsSwitches")
 nodExtraction = NodePath("Extraction")
 nodTargets = NodePath("Targets")
+nodSwarm = NodePath("Swarm")
+nodNests = NodePath("Nests")
 lblInfo = NodePath("Screen/Info")
 scnMarker = ExtResource("10_marker")
 
-[node name="GraphicsSwitches" type="Node" parent="." node_paths=PackedStringArray("nodTerrain", "nodSun", "nodSky", "nodDust", "nodEffects")]
+[node name="GraphicsSwitches" type="Node" parent="." node_paths=PackedStringArray("nodTerrain", "nodSun", "nodSky", "nodDust", "nodEffects", "nodDamage", "nodCockpitDamage")]
 script = ExtResource("7_switches")
 nodTerrain = NodePath("../NoiseTerrain")
 nodSun = NodePath("../Sun")
 nodSky = NodePath("../NoiseTerrainSky")
 nodDust = NodePath("../Mech/Dust")
 nodEffects = NodePath("../Battle/Effects")
+nodDamage = NodePath("../Mech/Damage")
+nodCockpitDamage = NodePath("../Mech/Seat/Cockpit/Sway/Damage")
 resGround = ExtResource("9_surface")
 
 [node name="NoiseTerrain" type="Node3D" parent="." node_paths=PackedStringArray("target")]
@@ -107,6 +114,38 @@ nodBattle = NodePath("../../Battle")
 [node name="Target6" parent="Targets" node_paths=PackedStringArray("nodBattle") instance=ExtResource("14_target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -160)
 nodBattle = NodePath("../../Battle")
+
+[node name="Swarm" type="Node3D" parent="." node_paths=PackedStringArray("nodBattle", "nodGround")]
+script = ExtResource("15_swarm")
+nodBattle = NodePath("../Battle")
+nodGround = NodePath("../Ground")
+scnInsect = ExtResource("16_insect")
+
+[node name="Nests" type="Node3D" parent="."]
+
+[node name="Nest1" parent="Nests" node_paths=PackedStringArray("nodSwarm") instance=ExtResource("17_nest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1306, 0, 435)
+nodSwarm = NodePath("../../Swarm")
+
+[node name="Nest2" parent="Nests" node_paths=PackedStringArray("nodSwarm") instance=ExtResource("17_nest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1612, 0, 741)
+nodSwarm = NodePath("../../Swarm")
+
+[node name="Nest3" parent="Nests" node_paths=PackedStringArray("nodSwarm") instance=ExtResource("17_nest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2394, 0, 499)
+nodSwarm = NodePath("../../Swarm")
+
+[node name="Nest4" parent="Nests" node_paths=PackedStringArray("nodSwarm") instance=ExtResource("17_nest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2752, 0, -8)
+nodSwarm = NodePath("../../Swarm")
+
+[node name="Nest5" parent="Nests" node_paths=PackedStringArray("nodSwarm") instance=ExtResource("17_nest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2630, 0, -1014)
+nodSwarm = NodePath("../../Swarm")
+
+[node name="Nest6" parent="Nests" node_paths=PackedStringArray("nodSwarm") instance=ExtResource("17_nest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2843, 0, -2222)
+nodSwarm = NodePath("../../Swarm")
 
 [node name="Screen" type="CanvasLayer" parent="."]
 

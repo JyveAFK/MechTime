@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/insects/insect.gd" id="1"]
+[ext_resource type="Resource" path="res://game/insects/swarmer.tres" id="2"]
+[ext_resource type="Script" path="res://game/combat/armour.gd" id="3"]
+[ext_resource type="Script" path="res://addons/model_override/model_slot.gd" id="slot"]
+
+[sub_resource type="StandardMaterial3D" id="shell"]
+albedo_color = Color(0.13, 0.16, 0.2, 1)
+metallic = 0.25
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="limb"]
+albedo_color = Color(0.3, 0.24, 0.16, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+albedo_color = Color(0.5, 0.9, 0.1, 1)
+emission_enabled = true
+emission = Color(0.45, 0.9, 0.08, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="hitflash"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.6, 0.55, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="warning"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.75, 0.16, 0.02, 1)
+
+[sub_resource type="SphereMesh" id="ball"]
+material = SubResource("shell")
+radial_segments = 14
+rings = 7
+
+[sub_resource type="SphereMesh" id="eye"]
+material = SubResource("glow")
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="limbbox"]
+material = SubResource("limb")
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 1.1
+height = 4.2
+
+[node name="Insect" type="AnimatableBody3D" node_paths=PackedStringArray("nodArmour", "nodLook", "nodModel")]
+collision_layer = 0
+collision_mask = 0
+sync_to_physics = false
+script = ExtResource("1")
+resStats = ExtResource("2")
+nodArmour = NodePath("Armour")
+nodLook = NodePath("Look")
+nodModel = NodePath("Look/Model")
+matFlash = SubResource("hitflash")
+matWarning = SubResource("warning")
+
+[node name="Armour" type="Node" parent="."]
+script = ExtResource("3")
+bolFlesh = true
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 6.1232e-17, -1, 0, 1, 6.1232e-17, 0, 1.2, 0)
+shape = SubResource("shape")
+
+[node name="Look" type="Node3D" parent="."]
+top_level = true
+
+[node name="Model" type="Node3D" parent="Look"]
+script = ExtResource("slot")
+strModelId = "insect/swarmer"
+
+[node name="Abdomen" type="MeshInstance3D" parent="Look/Model"]
+transform = Transform3D(1.5, 0, 0, 0, 1.1761, -0.45694, 0, 0.2384, 2.2542, 0, 1.35, 1.15)
+mesh = SubResource("ball")
+
+[node name="Thorax" type="MeshInstance3D" parent="Look/Model"]
+transform = Transform3D(1.15, 0, 0, 0, 0.95, 0, 0, 0, 1.4, 0, 1.2, -0.35)
+mesh = SubResource("ball")
+
+[node name="Head" type="MeshInstance3D" parent="Look/Model"]
+transform = Transform3D(0.95, 0, 0, 0, 0.75, 0, 0, 0, 0.95, 0, 1.15, -1.35)
+mesh = SubResource("ball")
+
+[node name="Spine" type="MeshInstance3D" parent="Look/Model"]
+transform = Transform3D(0.12, 0, 0, 0, 0.49003, -0.298, 0, 0.099335, 1.4701, 0, 1.95, 1)
+mesh = SubResource("limbbox")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Look/Model"]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.35, -0.33, 1.32, -1.6)
+mesh = SubResource("eye")
+
+[node name="JawLeft" type="MeshInstance3D" parent="Look/Model"]
+transform = Transform3D(0.13151, 0, -0.29146, 0, 0.14, 0, 0.048006, 0, 0.79847, -0.28, 0.95, -1.95)
+mesh = SubResource("limbbox")
+
+[node name="LegLeft1" type="Node3D" parent="Look/Model"]
+transform = Transform3D(0.82534, 0, -0.56464, 0, 1, 0, 0.56464, 0, 0.82534, -0.45, 1.1, -0.75)
+
+[node name="Upper" type="MeshInstance3D" parent="Look/Model/LegLeft1"]
+transform = Transform3D(1.1142, 0.11293, 0, -0.76227, 0.16507, 0, 0, 0, 0.2, -0.55, 0.35, 0)
+mesh = SubResource("limbbox")
+
+[node name="Lower" type="MeshInstance3D" parent="Look/Model/LegLeft1"]
+transform = Transform3D(0.72472, -0.12117, 0, 1.8641, 0.047107, 0, 0, 0, 0.13, -1.4, -0.2, 0)
+mesh = SubResource("limbbox")
+
+[node name="LegLeft2" type="Node3D" parent="Look/Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.1, -0.3)
+
+[node name="Upper" type="MeshInstance3D" parent="Look/Model/LegLeft2"]
+transform = Transform3D(1.1142, 0.11293, 0, -0.76227, 0.16507, 0, 0, 0, 0.2, -0.55, 0.35, 0)
+mesh = SubResource("limbbox")
+
+[node name="Lower" type="MeshInstance3D" parent="Look/Model/LegLeft2"]
+transform = Transform3D(0.72472, -0.12117, 0, 1.8641, 0.047107, 0, 0, 0, 0.13, -1.4, -0.2, 0)
+mesh = SubResource("limbbox")
+
+[node name="LegLeft3" type="Node3D" parent="Look/Model"]
+transform = Transform3D(0.82534, 0, 0.56464, 0, 1, 0, -0.56464, 0, 0.82534, -0.45, 1.1, 0.15)
+
+[node name="Upper" type="MeshInstance3D" parent="Look/Model/LegLeft3"]
+transform = Transform3D(1.1142, 0.11293, 0, -0.76227, 0.16507, 0, 0, 0, 0.2, -0.55, 0.35, 0)
+mesh = SubResource("limbbox")
+
+[node name="Lower" type="MeshInstance3D" parent="Look/Model/LegLeft3"]
+transform = Transform3D(0.72472, -0.12117, 0, 1.8641, 0.047107, 0, 0, 0, 0.13, -1.4, -0.2, 0)
+mesh = SubResource("limbbox")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Look/Model"]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.35, 0.33, 1.32, -1.6)
+mesh = SubResource("eye")
+
+[node name="JawRight" type="MeshInstance3D" parent="Look/Model"]
+transform = Transform3D(0.13151, 0, 0.29146, 0, 0.14, 0, -0.048006, 0, 0.79847, 0.28, 0.95, -1.95)
+mesh = SubResource("limbbox")
+
+[node name="LegRight1" type="Node3D" parent="Look/Model"]
+transform = Transform3D(0.82534, 0, 0.56464, 0, 1, 0, -0.56464, 0, 0.82534, 0.45, 1.1, -0.75)
+
+[node name="Upper" type="MeshInstance3D" parent="Look/Model/LegRight1"]
+transform = Transform3D(1.1142, -0.11293, 0, 0.76227, 0.16507, 0, 0, 0, 0.2, 0.55, 0.35, 0)
+mesh = SubResource("limbbox")
+
+[node name="Lower" type="MeshInstance3D" parent="Look/Model/LegRight1"]
+transform = Transform3D(0.72472, 0.12117, 0, -1.8641, 0.047107, 0, 0, 0, 0.13, 1.4, -0.2, 0)
+mesh = SubResource("limbbox")
+
+[node name="LegRight2" type="Node3D" parent="Look/Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.1, -0.3)
+
+[node name="Upper" type="MeshInstance3D" parent="Look/Model/LegRight2"]
+transform = Transform3D(1.1142, -0.11293, 0, 0.76227, 0.16507, 0, 0, 0, 0.2, 0.55, 0.35, 0)
+mesh = SubResource("limbbox")
+
+[node name="Lower" type="MeshInstance3D" parent="Look/Model/LegRight2"]
+transform = Transform3D(0.72472, 0.12117, 0, -1.8641, 0.047107, 0, 0, 0, 0.13, 1.4, -0.2, 0)
+mesh = SubResource("limbbox")
+
+[node name="LegRight3" type="Node3D" parent="Look/Model"]
+transform = Transform3D(0.82534, 0, -0.56464, 0, 1, 0, 0.56464, 0, 0.82534, 0.45, 1.1, 0.15)
+
+[node name="Upper" type="MeshInstance3D" parent="Look/Model/LegRight3"]
+transform = Transform3D(1.1142, -0.11293, 0, 0.76227, 0.16507, 0, 0, 0, 0.2, 0.55, 0.35, 0)
+mesh = SubResource("limbbox")
+
+[node name="Lower" type="MeshInstance3D" parent="Look/Model/LegRight3"]
+transform = Transform3D(0.72472, 0.12117, 0, -1.8641, 0.047107, 0, 0, 0, 0.13, 1.4, -0.2, 0)
+mesh = SubResource("limbbox")

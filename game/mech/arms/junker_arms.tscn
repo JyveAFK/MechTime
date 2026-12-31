@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://game/mech/arms/crane_arm.gd" id="crane"]
 [ext_resource type="Script" path="res://addons/model_override/model_slot.gd" id="slot"]
 [ext_resource type="Resource" path="res://game/weapons/autocannon.tres" id="cannon"]
+[ext_resource type="Texture2D" path="res://game/mech/damage/scratches.png" id="scratches"]
+[ext_resource type="Texture2D" path="res://game/mech/damage/scorch.png" id="scorch"]
 
 [sub_resource type="StandardMaterial3D" id="grey"]
 albedo_color = Color(0.42, 0.42, 0.42, 1)
@@ -433,3 +435,123 @@ lifetime = 0.3
 visibility_aabb = AABB(-25, -25, -25, 50, 50, 50)
 process_material = SubResource("charge")
 draw_pass_1 = SubResource("chargemesh")
+
+[node name="Mark1" type="Decal" parent="GunLeft" groups=["marks_left"]]
+transform = Transform3D(0.6712, 0.6442, 0.3667, -0.5654, 0.7648, -0.3089, -0.4794, 0, 0.8776, -0.1, 0.1, -1.3)
+visible = false
+size = Vector3(1.3, 2.2, 1.3)
+texture_albedo = ExtResource("scratches")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark2" type="Decal" parent="GunLeft" groups=["marks_left"]]
+transform = Transform3D(0.7648, 0.6442, 0, -0.6442, 0.7648, 0, 0, 0, 1, -0.1, 0.1, -0.6)
+visible = false
+size = Vector3(1.5, 2.2, 1.5)
+texture_albedo = ExtResource("scorch")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark3" type="Decal" parent="CraneLeft/Lower" groups=["marks_left"]]
+transform = Transform3D(0.9211, 0, 0.3894, 0, 1, 0, -0.3894, 0, 0.9211, 0, 0, -4.8)
+visible = false
+size = Vector3(1.6, 1.8, 2.2)
+texture_albedo = ExtResource("scratches")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark4" type="Decal" parent="CraneLeft/Lower" groups=["marks_left"]]
+transform = Transform3D(0.5403, 0, 0.8415, 0, 1, 0, -0.8415, 0, 0.5403, 0, 0, -2.2)
+visible = false
+size = Vector3(1.8, 1.8, 2.6)
+texture_albedo = ExtResource("scorch")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark5" type="Decal" parent="CraneLeft/Upper" groups=["marks_left"]]
+transform = Transform3D(0.8776, 0, -0.4794, 0, 1, 0, 0.4794, 0, 0.8776, 0, 0, -4.2)
+visible = false
+size = Vector3(1.8, 2, 2.4)
+texture_albedo = ExtResource("scratches")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark6" type="Decal" parent="GunLeft" groups=["marks_left"]]
+transform = Transform3D(-0.3183, 0.6442, 0.6955, 0.2681, 0.7648, -0.5858, -0.9093, 0, -0.4161, -0.1, 0.1, -1.7)
+visible = false
+size = Vector3(1.3, 2.2, 1.2)
+texture_albedo = ExtResource("scorch")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark1" type="Decal" parent="GunRight" groups=["marks_right"]]
+transform = Transform3D(0.6712, -0.6442, 0.3667, 0.5654, 0.7648, 0.3089, -0.4794, 0, 0.8776, 0.1, 0.1, -1.3)
+visible = false
+size = Vector3(1.3, 2.2, 1.3)
+texture_albedo = ExtResource("scratches")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark2" type="Decal" parent="GunRight" groups=["marks_right"]]
+transform = Transform3D(0.7648, -0.6442, 0, 0.6442, 0.7648, 0, 0, 0, 1, 0.1, 0.1, -0.6)
+visible = false
+size = Vector3(1.5, 2.2, 1.5)
+texture_albedo = ExtResource("scorch")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark3" type="Decal" parent="CraneRight/Lower" groups=["marks_right"]]
+transform = Transform3D(0.9211, 0, 0.3894, 0, 1, 0, -0.3894, 0, 0.9211, 0, 0, -4.8)
+visible = false
+size = Vector3(1.6, 1.8, 2.2)
+texture_albedo = ExtResource("scratches")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark4" type="Decal" parent="CraneRight/Lower" groups=["marks_right"]]
+transform = Transform3D(0.5403, 0, 0.8415, 0, 1, 0, -0.8415, 0, 0.5403, 0, 0, -2.2)
+visible = false
+size = Vector3(1.8, 1.8, 2.6)
+texture_albedo = ExtResource("scorch")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark5" type="Decal" parent="CraneRight/Upper" groups=["marks_right"]]
+transform = Transform3D(0.8776, 0, -0.4794, 0, 1, 0, 0.4794, 0, 0.8776, 0, 0, -4.2)
+visible = false
+size = Vector3(1.8, 2, 2.4)
+texture_albedo = ExtResource("scratches")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
+
+[node name="Mark6" type="Decal" parent="GunRight" groups=["marks_right"]]
+transform = Transform3D(-0.3183, -0.6442, 0.6955, -0.2681, 0.7648, 0.5858, -0.9093, 0, -0.4161, 0.1, 0.1, -1.7)
+visible = false
+size = Vector3(1.3, 2.2, 1.2)
+texture_albedo = ExtResource("scorch")
+upper_fade = 0.05
+lower_fade = 0.05
+distance_fade_enabled = true
+distance_fade_begin = 80.0
