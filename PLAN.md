@@ -55,8 +55,9 @@ Read on 30 December 2026, NoisyRacer too. Nothing was run for this plan: it rest
   - *Cliffs.* A road is smooth, a canyon wall isn't. The mech has to check how steep it is ahead, and slide or stop.
   - *Shots, and lines of sight.* Physics rays don't meet the ground, so these step along their line and compare heights.
   - *Wreckage that tumbles.* It bounces off the height as well, or gets a small patch of real collision, if we ever need it.
-- **What is drawn differs a little from `get_height()`:** the ground is drawn with a point every 2.7 m by default, and straight in between. On cliffs that can show under
-  a foot. Stage 1 measures it, and if it shows, takes the height from the same points instead.
+- **What is drawn differs from `get_height()`:** the ground is drawn with a point every 2.7 m, and straight in between. Stage 1 measured it: 0.01 m
+  on average on gentle ground, but up to 8.7 m at the edge of a cliff. So the game asks its own `Ground` (`game/valley/ground.gd`), which takes
+  the height from the same triangles and is within 0.004 m of the picture. It also answers how steep it is and where a shot hits.
 - **Enemies, buildings and props** use ordinary physics shapes, as NoisyRacer's barriers do.
 - **Hand-made cells are too coarse for a flat pad.** One covers a whole 4096 m cell. Instead, the game gets its own version of
   `NoiseTerrainSettings` that flattens the ground at listed places. The addon is made to be extended like that, and `tree_moisture()` keeps trees off the

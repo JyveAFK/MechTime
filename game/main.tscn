@@ -3,37 +3,81 @@
 [ext_resource type="Script" path="res://game/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://addons/noise_terrain/noise_terrain.gd" id="2_terrain"]
 [ext_resource type="PackedScene" path="res://game/props/fuel_drum.tscn" id="3_drum"]
+[ext_resource type="Resource" path="res://game/valley/valley_one.tres" id="4_valley"]
+[ext_resource type="Script" path="res://game/valley/ground.gd" id="5_ground"]
+[ext_resource type="Script" path="res://game/walker/test_walker.gd" id="6_walker"]
+[ext_resource type="Script" path="res://game/graphics_switches.gd" id="7_switches"]
+[ext_resource type="Script" path="res://addons/noise_terrain/noise_terrain_sky.gd" id="8_sky"]
+[ext_resource type="Resource" path="res://game/valley/valley_ground.tres" id="9_surface"]
+[ext_resource type="PackedScene" path="res://game/valley/pad_marker.tscn" id="10_marker"]
+[ext_resource type="PackedScene" path="res://game/props/extraction_pad.tscn" id="11_pad"]
 
-[node name="Main" type="Node3D" node_paths=PackedStringArray("nodTerrain", "nodStand", "lblLoading")]
+[node name="Main" type="Node3D" node_paths=PackedStringArray("nodTerrain", "nodWalker", "nodSwitches", "nodExtraction", "lblInfo")]
 script = ExtResource("1_main")
 nodTerrain = NodePath("NoiseTerrain")
-nodStand = NodePath("Stand")
-lblLoading = NodePath("Screen/Loading")
+nodWalker = NodePath("Walker")
+nodSwitches = NodePath("GraphicsSwitches")
+nodExtraction = NodePath("Extraction")
+lblInfo = NodePath("Screen/Info")
+scnMarker = ExtResource("10_marker")
 
-[node name="NoiseTerrain" type="Node3D" parent="."]
+[node name="GraphicsSwitches" type="Node" parent="." node_paths=PackedStringArray("nodTerrain", "nodSun", "nodSky")]
+script = ExtResource("7_switches")
+nodTerrain = NodePath("../NoiseTerrain")
+nodSun = NodePath("../Sun")
+nodSky = NodePath("../NoiseTerrainSky")
+resGround = ExtResource("9_surface")
+
+[node name="NoiseTerrain" type="Node3D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("2_terrain")
+settings = ExtResource("4_valley")
+target = NodePath("../Walker")
 shift_distance = 0.0
+
+[node name="Ground" type="Node" parent="." node_paths=PackedStringArray("nodTerrain")]
+script = ExtResource("5_ground")
+nodTerrain = NodePath("../NoiseTerrain")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.81915206, 0.35312894, -0.45198444, 0, 0.7880108, 0.6156615, 0.57357645, -0.5043204, 0.64550066, 0, 0, 0)
 light_color = Color(1, 0.96, 0.9, 1)
 light_energy = 1.3
 shadow_enabled = true
-directional_shadow_max_distance = 300.0
+directional_shadow_max_distance = 1500.0
 
-[node name="Stand" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1500, 0, 500)
+[node name="NoiseTerrainSky" type="Node" parent="." node_paths=PackedStringArray("terrain", "sun")]
+script = ExtResource("8_sky")
+terrain = NodePath("../NoiseTerrain")
+sun = NodePath("../Sun")
 
-[node name="FuelDrum" parent="Stand" instance=ExtResource("3_drum")]
+[node name="Walker" type="Node3D" parent="." node_paths=PackedStringArray("nodGround", "nodCamera")]
+script = ExtResource("6_walker")
+nodGround = NodePath("../Ground")
+nodCamera = NodePath("Camera3D")
 
-[node name="Camera3D" type="Camera3D" parent="Stand"]
-transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.2079117, 0, -0.2079117, 0.9781476, 0, 3.2, 8)
+[node name="Camera3D" type="Camera3D" parent="Walker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
 current = true
+fov = 70.0
+near = 0.2
 far = 20000.0
+
+[node name="Extraction" type="Node3D" parent="."]
+
+[node name="Pad" parent="Extraction" instance=ExtResource("11_pad")]
+
+[node name="FuelDrum1" parent="Extraction" instance=ExtResource("3_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, 4)
+
+[node name="FuelDrum2" parent="Extraction" instance=ExtResource("3_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 6.2)
+
+[node name="FuelDrum3" parent="Extraction" instance=ExtResource("3_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, 0, 4.6)
 
 [node name="Screen" type="CanvasLayer" parent="."]
 
-[node name="Loading" type="Label" parent="Screen"]
+[node name="Info" type="Label" parent="Screen"]
 offset_left = 12.0
 offset_top = 8.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)

@@ -131,8 +131,9 @@ certain areas once the ground is made. It remembers what happened between missio
 **Suggested**
 
 - Use NoisyTerrain's **canyons** as the valley: winding, dry, with stepped cliffs, which suits the wasteland look. Its default floor is
-  110 m wide, which is tight for a jetpack fight. Start with 400 to 600 m, and a stretch about 3 km long.
-- A mech is about 10 m tall and jogs at 14 m/s (50 km/h), so that stretch takes about three and a half minutes without a fight.
+  110 m wide, which is tight for a jetpack fight. The first valley (stage 1) is about 480 m wide and can be followed for 5.6 km.
+- A mech is about 10 m tall and jogs at 14 m/s (50 km/h). From the drop to the goal is 4.4 km, a bit over five minutes without a fight, and from there back to
+  the extraction 1.4 km.
 - Each mission has its own drop point, so the same ground feels new.
 - What is remembered is a short list, not the ground: which nests are gone, and at most 40 big wrecks with their places. That is a few
   kilobytes per campaign.
