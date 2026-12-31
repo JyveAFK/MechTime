@@ -1,0 +1,435 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/mech/arms/mech_arms.gd" id="arms"]
+[ext_resource type="Script" path="res://game/mech/arms/gun_arm.gd" id="gunarm"]
+[ext_resource type="Script" path="res://game/mech/arms/crane_arm.gd" id="crane"]
+[ext_resource type="Script" path="res://addons/model_override/model_slot.gd" id="slot"]
+[ext_resource type="Resource" path="res://game/weapons/autocannon.tres" id="cannon"]
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.42, 0.42, 0.42, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.2, 0.2, 0.2, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="greybox"]
+material = SubResource("grey")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="darkbox"]
+material = SubResource("dark")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="darkrod"]
+material = SubResource("dark")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="greyrod"]
+material = SubResource("grey")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 20
+rings = 1
+
+[sub_resource type="Gradient" id="round"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="roundtex"]
+gradient = SubResource("round")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.35), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="growtex"]
+curve = SubResource("grow")
+
+[sub_resource type="StandardMaterial3D" id="puff"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("roundtex")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+roughness = 1.0
+metallic_specular = 0.0
+proximity_fade_enabled = true
+proximity_fade_distance = 1.0
+
+[sub_resource type="StandardMaterial3D" id="glowpuff"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("roundtex")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="StandardMaterial3D" id="spark"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="Gradient" id="charge_c"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.6, 0.85, 1, 1, 0.2, 0.5, 1, 1, 0.05, 0.15, 0.8, 0)
+
+[sub_resource type="GradientTexture1D" id="charge_t"]
+gradient = SubResource("charge_c")
+
+[sub_resource type="ParticleProcessMaterial" id="charge"]
+particle_flag_align_y = true
+angle_max = 0.0
+emission_shape = 1
+emission_sphere_radius = 1.4
+direction = Vector3(0, 0, -1)
+spread = 180
+initial_velocity_min = 3
+initial_velocity_max = 9
+gravity = Vector3(0, 0, 0)
+damping_min = 2
+damping_max = 3.0
+scale_min = 0.5
+scale_max = 1.2
+
+color_ramp = SubResource("charge_t")
+
+[sub_resource type="BoxMesh" id="chargemesh"]
+material = SubResource("spark")
+size = Vector3(0.05, 0.6, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="flash"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 0.75, 0.35, 1)
+albedo_texture = SubResource("roundtex")
+
+[sub_resource type="QuadMesh" id="flashquad"]
+material = SubResource("flash")
+size = Vector2(2.4, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="flashcore"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.7, 0.3, 0.8)
+
+[sub_resource type="CylinderMesh" id="flashcone"]
+material = SubResource("flashcore")
+top_radius = 0.0
+bottom_radius = 0.3
+height = 1.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="haloglow"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.05, 0.13, 0.3, 1)
+
+[sub_resource type="SphereMesh" id="halo"]
+material = SubResource("haloglow")
+radius = 1.75
+height = 3.5
+radial_segments = 24
+rings = 12
+
+[node name="Arms" type="Node3D" node_paths=PackedStringArray("nodGunLeft", "nodGunRight", "nodCraneLeft", "nodCraneRight")]
+script = ExtResource("arms")
+nodGunLeft = NodePath("GunLeft")
+nodGunRight = NodePath("GunRight")
+nodCraneLeft = NodePath("CraneLeft")
+nodCraneRight = NodePath("CraneRight")
+
+[node name="GunLeft" type="Node3D" parent="." node_paths=PackedStringArray("nodHand", "nodFlash")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 6.5, -0.3)
+script = ExtResource("gunarm")
+resGun = ExtResource("cannon")
+nodHand = NodePath("Hand")
+nodFlash = NodePath("Flash")
+
+[node name="Arm" type="Node3D" parent="GunLeft"]
+script = ExtResource("slot")
+strModelId = "mech/junker/arm_left"
+dicAttach = Dictionary[NodePath, String]({NodePath("../Hand"): "Hand"})
+
+[node name="Shoulder" type="MeshInstance3D" parent="GunLeft/Arm"]
+transform = Transform3D(9.1849e-17, -1.3, 0, 1.5, 7.9602e-17, 0, 0, 0, 1.5, 0, 0, 0)
+mesh = SubResource("darkrod")
+
+[node name="Upper" type="MeshInstance3D" parent="GunLeft/Arm"]
+transform = Transform3D(0.75, 0, 0, 0, 0.8, 0, 0, 0, 1.9, -0.1, 0, -1.1)
+mesh = SubResource("greybox")
+
+[node name="Plate" type="MeshInstance3D" parent="GunLeft/Arm"]
+transform = Transform3D(0.15, 0, 0, 0, 1, 0, 0, 0, 1.5, -0.52, 0.1, -1)
+mesh = SubResource("darkbox")
+
+[node name="Hand" type="Marker3D" parent="GunLeft/Arm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.3)
+
+[node name="Hand" type="Node3D" parent="GunLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.3)
+
+[node name="Flash" type="Node3D" parent="GunLeft"]
+visible = false
+
+[node name="Star" type="MeshInstance3D" parent="GunLeft/Flash"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+mesh = SubResource("flashquad")
+
+[node name="Cone" type="MeshInstance3D" parent="GunLeft/Flash"]
+transform = Transform3D(1, 0, 0, 0, 6.1232e-17, 1, 0, -1, 6.1232e-17, 0, 0, -0.9)
+mesh = SubResource("flashcone")
+
+[node name="Light" type="OmniLight3D" parent="GunLeft/Flash"]
+light_color = Color(1, 0.7, 0.35, 1)
+light_energy = 5.0
+omni_range = 16.0
+
+[node name="GunRight" type="Node3D" parent="." node_paths=PackedStringArray("nodHand", "nodFlash")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6.5, -0.3)
+script = ExtResource("gunarm")
+resGun = ExtResource("cannon")
+nodHand = NodePath("Hand")
+nodFlash = NodePath("Flash")
+
+[node name="Arm" type="Node3D" parent="GunRight"]
+script = ExtResource("slot")
+strModelId = "mech/junker/arm_right"
+dicAttach = Dictionary[NodePath, String]({NodePath("../Hand"): "Hand"})
+
+[node name="Shoulder" type="MeshInstance3D" parent="GunRight/Arm"]
+transform = Transform3D(9.1849e-17, -1.3, 0, 1.5, 7.9602e-17, 0, 0, 0, 1.5, 0, 0, 0)
+mesh = SubResource("darkrod")
+
+[node name="Upper" type="MeshInstance3D" parent="GunRight/Arm"]
+transform = Transform3D(0.75, 0, 0, 0, 0.8, 0, 0, 0, 1.9, 0.1, 0, -1.1)
+mesh = SubResource("greybox")
+
+[node name="Plate" type="MeshInstance3D" parent="GunRight/Arm"]
+transform = Transform3D(0.15, 0, 0, 0, 1, 0, 0, 0, 1.5, 0.52, 0.1, -1)
+mesh = SubResource("darkbox")
+
+[node name="Hand" type="Marker3D" parent="GunRight/Arm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.3)
+
+[node name="Hand" type="Node3D" parent="GunRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.3)
+
+[node name="Flash" type="Node3D" parent="GunRight"]
+visible = false
+
+[node name="Star" type="MeshInstance3D" parent="GunRight/Flash"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+mesh = SubResource("flashquad")
+
+[node name="Cone" type="MeshInstance3D" parent="GunRight/Flash"]
+transform = Transform3D(1, 0, 0, 0, 6.1232e-17, 1, 0, -1, 6.1232e-17, 0, 0, -0.9)
+mesh = SubResource("flashcone")
+
+[node name="Light" type="OmniLight3D" parent="GunRight/Flash"]
+light_color = Color(1, 0.7, 0.35, 1)
+light_energy = 5.0
+omni_range = 16.0
+
+[node name="CraneLeft" type="Node3D" parent="." node_paths=PackedStringArray("nodUpper", "nodLower", "nodFist", "nodGlow")]
+script = ExtResource("crane")
+nodUpper = NodePath("Upper")
+nodLower = NodePath("Lower")
+nodFist = NodePath("Fist")
+nodGlow = NodePath("Fist/Glow")
+vc3Shoulder = Vector3(-2.4, 9.4, 1.6)
+vc3Rest = Vector3(-5.8, 14.5, 0.0)
+vc3Drawn = Vector3(-4.6, 13.0, 4.0)
+
+[node name="Upper" type="Node3D" parent="CraneLeft"]
+script = ExtResource("slot")
+strModelId = "mech/junker/crane_left_upper"
+
+[node name="Joint" type="MeshInstance3D" parent="CraneLeft/Upper"]
+transform = Transform3D(8.5725e-17, -1.2, 0, 1.4, 7.3479e-17, 0, 0, 0, 1.4, 0, 0, 0)
+mesh = SubResource("darkrod")
+
+[node name="Beam" type="MeshInstance3D" parent="CraneLeft/Upper"]
+transform = Transform3D(0.7, 0, 0, 0, 0.9, 0, 0, 0, 6.2, 0, 0, -3.25)
+mesh = SubResource("greybox")
+
+[node name="Ram" type="MeshInstance3D" parent="CraneLeft/Upper"]
+transform = Transform3D(0.28, 0, 0, 0, 2.5718e-16, -0.28, 0, 4.2, 1.7145e-17, 0, -0.65, -3)
+mesh = SubResource("darkrod")
+
+[node name="Lower" type="Node3D" parent="CraneLeft"]
+script = ExtResource("slot")
+strModelId = "mech/junker/crane_left_lower"
+
+[node name="Joint" type="MeshInstance3D" parent="CraneLeft/Lower"]
+transform = Transform3D(7.3479e-17, -1, 0, 1.2, 6.1232e-17, 0, 0, 0, 1.2, 0, 0, 0)
+mesh = SubResource("darkrod")
+
+[node name="Beam" type="MeshInstance3D" parent="CraneLeft/Lower"]
+transform = Transform3D(0.55, 0, 0, 0, 0.7, 0, 0, 0, 6.8, 0, 0, -3.6)
+mesh = SubResource("greybox")
+
+[node name="Ram" type="MeshInstance3D" parent="CraneLeft/Lower"]
+transform = Transform3D(0.22, 0, 0, 0, 2.2044e-16, -0.22, 0, 3.6, 1.3471e-17, 0, 0.5, -2.6)
+mesh = SubResource("darkrod")
+
+[node name="Fist" type="Node3D" parent="CraneLeft"]
+
+[node name="Model" type="Node3D" parent="CraneLeft/Fist"]
+script = ExtResource("slot")
+strModelId = "mech/junker/crane_left_fist"
+
+[node name="Wrist" type="MeshInstance3D" parent="CraneLeft/Fist/Model"]
+transform = Transform3D(1.1, 0, 0, 0, 4.8986e-17, -1.1, 0, 0.8, 6.7356e-17, 0, 0, -0.1)
+mesh = SubResource("darkrod")
+
+[node name="Block" type="MeshInstance3D" parent="CraneLeft/Fist/Model"]
+transform = Transform3D(2, 0, 0, 0, 1.8, 0, 0, 0, 1.5, 0, 0, -1.1)
+mesh = SubResource("greybox")
+
+[node name="Scrap1" type="MeshInstance3D" parent="CraneLeft/Fist/Model"]
+transform = Transform3D(1.1126, -0.41207, 0, 0.44953, 1.0199, 0, 0, 0, 1.1, 0.5, 0.45, -1.5)
+mesh = SubResource("darkbox")
+
+[node name="Scrap2" type="MeshInstance3D" parent="CraneLeft/Fist/Model"]
+transform = Transform3D(1.1, 0, 0, 0, 1.0876, -0.50714, 0, 0.50714, 1.0876, -0.55, -0.35, -1.45)
+mesh = SubResource("darkbox")
+
+[node name="Scrap3" type="MeshInstance3D" parent="CraneLeft/Fist/Model"]
+transform = Transform3D(0.86603, 0, 0.65, 0, 0.8, 0, -0.5, 0, 1.1258, -0.45, 0.65, -1.2)
+mesh = SubResource("greybox")
+
+[node name="Glow" type="Node3D" parent="CraneLeft/Fist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+visible = false
+
+[node name="Halo" type="MeshInstance3D" parent="CraneLeft/Fist/Glow"]
+mesh = SubResource("halo")
+
+[node name="Light" type="OmniLight3D" parent="CraneLeft/Fist/Glow"]
+light_color = Color(0.45, 0.75, 1, 1)
+light_energy = 1.8
+omni_range = 14.0
+
+[node name="Sparks" type="GPUParticles3D" parent="CraneLeft/Fist/Glow"]
+cast_shadow = 0
+local_coords = true
+amount = 24
+lifetime = 0.3
+
+visibility_aabb = AABB(-25, -25, -25, 50, 50, 50)
+process_material = SubResource("charge")
+draw_pass_1 = SubResource("chargemesh")
+
+[node name="CraneRight" type="Node3D" parent="." node_paths=PackedStringArray("nodUpper", "nodLower", "nodFist", "nodGlow")]
+script = ExtResource("crane")
+nodUpper = NodePath("Upper")
+nodLower = NodePath("Lower")
+nodFist = NodePath("Fist")
+nodGlow = NodePath("Fist/Glow")
+vc3Shoulder = Vector3(2.4, 9.4, 1.6)
+vc3Rest = Vector3(5.8, 14.5, 0.0)
+vc3Drawn = Vector3(4.6, 13.0, 4.0)
+
+[node name="Upper" type="Node3D" parent="CraneRight"]
+script = ExtResource("slot")
+strModelId = "mech/junker/crane_right_upper"
+
+[node name="Joint" type="MeshInstance3D" parent="CraneRight/Upper"]
+transform = Transform3D(8.5725e-17, -1.2, 0, 1.4, 7.3479e-17, 0, 0, 0, 1.4, 0, 0, 0)
+mesh = SubResource("darkrod")
+
+[node name="Beam" type="MeshInstance3D" parent="CraneRight/Upper"]
+transform = Transform3D(0.7, 0, 0, 0, 0.9, 0, 0, 0, 6.2, 0, 0, -3.25)
+mesh = SubResource("greybox")
+
+[node name="Ram" type="MeshInstance3D" parent="CraneRight/Upper"]
+transform = Transform3D(0.28, 0, 0, 0, 2.5718e-16, -0.28, 0, 4.2, 1.7145e-17, 0, -0.65, -3)
+mesh = SubResource("darkrod")
+
+[node name="Lower" type="Node3D" parent="CraneRight"]
+script = ExtResource("slot")
+strModelId = "mech/junker/crane_right_lower"
+
+[node name="Joint" type="MeshInstance3D" parent="CraneRight/Lower"]
+transform = Transform3D(7.3479e-17, -1, 0, 1.2, 6.1232e-17, 0, 0, 0, 1.2, 0, 0, 0)
+mesh = SubResource("darkrod")
+
+[node name="Beam" type="MeshInstance3D" parent="CraneRight/Lower"]
+transform = Transform3D(0.55, 0, 0, 0, 0.7, 0, 0, 0, 6.8, 0, 0, -3.6)
+mesh = SubResource("greybox")
+
+[node name="Ram" type="MeshInstance3D" parent="CraneRight/Lower"]
+transform = Transform3D(0.22, 0, 0, 0, 2.2044e-16, -0.22, 0, 3.6, 1.3471e-17, 0, 0.5, -2.6)
+mesh = SubResource("darkrod")
+
+[node name="Fist" type="Node3D" parent="CraneRight"]
+
+[node name="Model" type="Node3D" parent="CraneRight/Fist"]
+script = ExtResource("slot")
+strModelId = "mech/junker/crane_right_fist"
+
+[node name="Wrist" type="MeshInstance3D" parent="CraneRight/Fist/Model"]
+transform = Transform3D(1.1, 0, 0, 0, 4.8986e-17, -1.1, 0, 0.8, 6.7356e-17, 0, 0, -0.1)
+mesh = SubResource("darkrod")
+
+[node name="Block" type="MeshInstance3D" parent="CraneRight/Fist/Model"]
+transform = Transform3D(2, 0, 0, 0, 1.8, 0, 0, 0, 1.5, 0, 0, -1.1)
+mesh = SubResource("greybox")
+
+[node name="Scrap1" type="MeshInstance3D" parent="CraneRight/Fist/Model"]
+transform = Transform3D(1.1126, -0.41207, 0, 0.44953, 1.0199, 0, 0, 0, 1.1, 0.5, 0.45, -1.5)
+mesh = SubResource("darkbox")
+
+[node name="Scrap2" type="MeshInstance3D" parent="CraneRight/Fist/Model"]
+transform = Transform3D(1.1, 0, 0, 0, 1.0876, -0.50714, 0, 0.50714, 1.0876, -0.55, -0.35, -1.45)
+mesh = SubResource("darkbox")
+
+[node name="Scrap3" type="MeshInstance3D" parent="CraneRight/Fist/Model"]
+transform = Transform3D(0.86603, 0, 0.65, 0, 0.8, 0, -0.5, 0, 1.1258, -0.45, 0.65, -1.2)
+mesh = SubResource("greybox")
+
+[node name="Glow" type="Node3D" parent="CraneRight/Fist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+visible = false
+
+[node name="Halo" type="MeshInstance3D" parent="CraneRight/Fist/Glow"]
+mesh = SubResource("halo")
+
+[node name="Light" type="OmniLight3D" parent="CraneRight/Fist/Glow"]
+light_color = Color(0.45, 0.75, 1, 1)
+light_energy = 1.8
+omni_range = 14.0
+
+[node name="Sparks" type="GPUParticles3D" parent="CraneRight/Fist/Glow"]
+cast_shadow = 0
+local_coords = true
+amount = 24
+lifetime = 0.3
+
+visibility_aabb = AABB(-25, -25, -25, 50, 50, 50)
+process_material = SubResource("charge")
+draw_pass_1 = SubResource("chargemesh")

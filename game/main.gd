@@ -1,6 +1,6 @@
 extends Node3D
 ## The main scene: loads the valley, marks its pads, and puts the mech down at the drop. Shows how far the loading is, and after
-## that the frame rate and the keys. Keys: 1 to 5 switch the graphics effects, Tab goes to the next pad,
+## that the frame rate and the keys. Keys: 1 to 6 switch the graphics effects, Tab goes to the next pad,
 ## F3 hides the text.
 
 @export var nodTerrain: NoiseTerrain
@@ -10,6 +10,8 @@ extends Node3D
 @export var nodSwitches: GraphicsSwitches
 ## Holds what stands on the extraction pad. Moved there once the ground's height is known.
 @export var nodExtraction: Node3D
+## Things to shoot and punch, placed from the drop pad with -Z along the valley. Put on the ground once its height is known.
+@export var nodTargets: Node3D
 @export var lblInfo: Label
 ## One is put on every pad: see pad_marker.gd.
 @export var scnMarker: PackedScene
@@ -88,7 +90,15 @@ func _on_stage_started(intStep: int, _intSteps: int, _strTitle: String) -> void:
 			add_child(nodMarker)
 		nodExtraction.position = _on_ground(_resValley.get_pad("extraction").vc2Place)
 		go_to_pad(0, false)
+		_place_targets()
 	_show_loading()
+
+
+func _place_targets() -> void:
+	nodTargets.position = nodMech.position
+	nodTargets.rotation.y = nodMech.objOrders.fltYaw
+	for nodTarget: Node3D in nodTargets.get_children():
+		nodTarget.global_position = _on_ground(Vector2(nodTarget.global_position.x, nodTarget.global_position.z))
 
 
 func _on_progress(intDone: int, intTotal: int) -> void:
@@ -115,6 +125,6 @@ func _show_info() -> void:
 	for strSwitch: String in GraphicsSwitches.DIC_SWITCHES:
 		strText += "%d: %s %s   " % [intKey, GraphicsSwitches.DIC_SWITCHES[strSwitch], "on" if nodSwitches.get(strSwitch) else "off"]
 		intKey += 1
-	strText += "\nWASD and mouse, Ctrl: walk, Space: jetpack (tap to hop), Shift: dash, Tab: next pad, F3: hide this, Esc: free the mouse"
-	strText += "\nGamepad: sticks, A: jetpack, B: dash"
+	strText += "\nWASD and mouse, Ctrl: walk, Space: jetpack (tap to hop), Shift: dash\nMouse buttons: guns, Q and E: punch (hold for power), Tab: next pad, F3: hide this, Esc: free the mouse"
+	strText += "\nGamepad: sticks, A: jetpack, B: dash, triggers: guns, shoulder buttons: punch (hold for power)"
 	lblInfo.text = strText

@@ -7,6 +7,7 @@ extends Node
 @export var nodSun: DirectionalLight3D
 @export var nodSky: NoiseTerrainSky
 @export var nodDust: MechDust
+@export var nodEffects: BattleEffects
 ## What the detailed ground is made of.
 @export var resGround: NoiseTerrainSurface
 
@@ -36,6 +37,11 @@ extends Node
 	set(bolValue):
 		bolDust = bolValue
 		_apply_dust()
+## Sparks, dust, fire and smoke from shots and punches.
+@export var bolSparks: bool = true:
+	set(bolValue):
+		bolSparks = bolValue
+		_apply_sparks()
 
 @export_group("Shadows")
 @export var fltLongShadows: float = 1500.0
@@ -48,6 +54,7 @@ const DIC_SWITCHES: Dictionary[String, String] = {
 	"bolCloudShadows": "cloud shadows",
 	"bolSmoothEdges": "smooth edges",
 	"bolDust": "dust",
+	"bolSparks": "sparks and smoke",
 }
 
 
@@ -57,6 +64,7 @@ func _ready() -> void:
 	_apply_clouds()
 	_apply_edges()
 	_apply_dust()
+	_apply_sparks()
 
 
 func _apply_ground() -> void:
@@ -85,3 +93,8 @@ func _apply_edges() -> void:
 func _apply_dust() -> void:
 	if is_node_ready():
 		nodDust.bolOn = bolDust
+
+
+func _apply_sparks() -> void:
+	if is_node_ready():
+		nodEffects.bolOn = bolSparks

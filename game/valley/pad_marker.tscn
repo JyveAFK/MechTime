@@ -6,8 +6,8 @@
 transparency = 1
 shading_mode = 0
 blend_mode = 1
-cull_mode = 2
-albedo_color = Color(0.2, 0.75, 0.8, 0.35)
+cull_mode = 0
+albedo_color = Color(0.2, 0.75, 0.8, 0.6)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_light"]
 material = SubResource("StandardMaterial3D_light")

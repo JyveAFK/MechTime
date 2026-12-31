@@ -9,9 +9,14 @@ signal stepped(bolLeft: bool)
 ## It came down after a flight or fall, at this many metres per second.
 signal landed(fltSpeed: float)
 signal dashed(vc3Way: Vector3)
+## It was put down somewhere, as good as new.
+signal started
 
 @export var resStats: MechStats
 @export var nodGround: Ground
+## Where its shots and punches go, and what it bumps into.
+@export var nodBattle: Battle
+@export var nodArms: MechArms
 ## Where the pilot's eyes are. Only the player's own orders turn it: nothing else ever tilts or shakes it, for VR.
 @export var nodHead: Node3D
 ## Holds the cockpit. At the same height as the head, but it doesn't turn up and down with it.
@@ -21,8 +26,10 @@ var objOrders: MechOrders = MechOrders.new()
 var objMover: GroundMover
 ## How full the tank is, 0 to 1.
 var fltFuel: float = 1.0
-## How much energy is left, 0 to 1. Punches and guns use it from stage 3 on.
+## How much energy is left, 0 to 1. Guns and powered punches use it.
 var fltEnergy: float = 1.0
+## The energy ran out: the guns wait until some of it is back.
+var bolSpent: bool = false
 var bolJetOn: bool = false
 
 var _vc3Before: Vector3 = Vector3.ZERO # Where it was one physics step ago, to draw it smoothly in between.
@@ -33,6 +40,7 @@ var _bolBurntOut: bool = false # Ran dry with the jetpack held: it stays off unt
 var _vc2Dash: Vector2 = Vector2.ZERO
 var _fltDashLeft: float = 0.0
 var _fltDashWait: float = 0.0
+var _fltEnergyWait: float = 0.0 # Seconds until the energy comes back.
 var _fltStride: float = 0.0 # Metres walked since the last step.
 var _bolLeft: bool = false
 
@@ -50,6 +58,9 @@ func start(vc2Place: Vector2, vc2Look: Vector2, bolMoving: bool) -> void:
 	objOrders.fltYaw = atan2(-vc2Look.x, -vc2Look.y)
 	objOrders.fltPitch = 0.0
 	fltFuel = 1.0
+	fltEnergy = 1.0
+	bolSpent = false
+	_fltEnergyWait = 0.0
 	bolJetOn = false
 	_fltDashLeft = 0.0
 	_fltDashWait = 0.0
@@ -58,6 +69,17 @@ func start(vc2Place: Vector2, vc2Look: Vector2, bolMoving: bool) -> void:
 	_fltEyesBefore = _fltEyes
 	set_physics_process(bolMoving)
 	_show(1.0)
+	started.emit()
+
+
+## Takes this much of a full bar. False = there isn't enough, and nothing is taken.
+func use_energy(fltPart: float) -> bool:
+	if fltEnergy < fltPart:
+		bolSpent = true
+		return false
+	fltEnergy -= fltPart
+	_fltEnergyWait = resStats.fltEnergyWait
+	return true
 
 
 ## Metres between the feet and the ground.
@@ -101,6 +123,8 @@ func step(fltDelta: float) -> void:
 	var bolFlew: bool = not objMover.bolOnGround
 	var fltFall: float = -objMover.vc3Velocity.y
 	objMover.step(vc2Wanted, fltPush, fltDelta)
+	_keep_out()
+	_fill_energy(fltDelta)
 	if objMover.bolOnGround:
 		if bolFlew:
 			_fltStride = 0.0
@@ -111,6 +135,31 @@ func step(fltDelta: float) -> void:
 	# The ground is made of flat triangles; the eyes glide over their edges.
 	var fltFeet: float = objMover.vc3Position.y
 	_fltEyes = clampf(lerpf(_fltEyes, fltFeet, 1.0 - exp(-15.0 * fltDelta)), fltFeet - 1.0, fltFeet + 1.0) if objMover.bolOnGround else fltFeet
+
+
+## Bodies are solid: it is pushed out of them, and loses the speed it had into them. GroundMover only knows the ground.
+func _keep_out() -> void:
+	if nodBattle == null:
+		return
+	var vc3Out: Vector3 = nodBattle.find_way_out(objMover.vc3Position, objMover.fltRadius, resStats.fltEyeHeight + 1.0)
+	if vc3Out == Vector3.ZERO:
+		return
+	if vc3Out.y < absf(vc3Out.x) + absf(vc3Out.z):
+		vc3Out.y = 0.0 # Beside it, not on top.
+	objMover.vc3Position += vc3Out
+	var vc3Away: Vector3 = vc3Out.normalized()
+	objMover.vc3Velocity -= vc3Away * minf(objMover.vc3Velocity.dot(vc3Away), 0.0)
+	var fltHeight: float = nodGround.get_height(objMover.vc3Position.x, objMover.vc3Position.z)
+	if objMover.bolOnGround or objMover.vc3Position.y < fltHeight:
+		objMover.vc3Position.y = fltHeight
+
+
+func _fill_energy(fltDelta: float) -> void:
+	_fltEnergyWait -= fltDelta
+	if _fltEnergyWait <= 0.0:
+		fltEnergy = minf(fltEnergy + fltDelta / resStats.fltEnergyTime, 1.0)
+	if fltEnergy >= resStats.fltEnergyBack:
+		bolSpent = false
 
 
 ## Burns fuel, and gives how hard the jetpack pushes up.

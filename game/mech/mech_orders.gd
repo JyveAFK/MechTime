@@ -12,6 +12,15 @@ var fltPitch: float = 0.0
 var bolJet: bool = false
 ## One dash. The mech turns it off again when it has seen it.
 var bolDash: bool = false
+## The guns, for as long as they are on.
+var bolFireLeft: bool = false
+var bolFireRight: bool = false
+## One punch. The arms turn it off again when they have seen it.
+var bolPunchLeft: bool = false
+var bolPunchRight: bool = false
+## Keeps that arm drawn back. The punch goes when it is let go.
+var bolHoldLeft: bool = false
+var bolHoldRight: bool = false
 
 
 ## Looks further to the right and down, in radians.
@@ -24,3 +33,9 @@ func let_go() -> void:
 	vc2Move = Vector2.ZERO
 	bolJet = false
 	bolDash = false
+	bolFireLeft = false
+	bolFireRight = false
+	bolPunchLeft = false
+	bolPunchRight = false
+	bolHoldLeft = false
+	bolHoldRight = false
