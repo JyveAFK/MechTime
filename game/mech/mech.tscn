@@ -4,6 +4,8 @@
 [ext_resource type="Resource" path="res://game/mech/junker.tres" id="2"]
 [ext_resource type="PackedScene" path="res://game/mech/cockpit/cockpit.tscn" id="3"]
 [ext_resource type="Script" path="res://game/mech/mech_dust.gd" id="4"]
+[ext_resource type="PackedScene" path="res://game/mech/arms/junker_arms.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/mech/arms/crosshair.tscn" id="6"]
 
 [sub_resource type="Gradient" id="fade"]
 offsets = PackedFloat32Array(0, 0.15, 1)
@@ -130,8 +132,9 @@ scale_max = 1.3
 scale_curve = SubResource("growtex")
 color_ramp = SubResource("fadetex")
 
-[node name="Mech" type="Node3D" node_paths=PackedStringArray("nodHead", "nodSeat")]
+[node name="Mech" type="Node3D" node_paths=PackedStringArray("nodArms", "nodHead", "nodSeat")]
 script = ExtResource("1")
+nodArms = NodePath("Arms")
 resStats = ExtResource("2")
 nodHead = NodePath("Head")
 nodSeat = NodePath("Seat")
@@ -150,6 +153,12 @@ far = 20000.0
 
 [node name="Cockpit" parent="Seat" node_paths=PackedStringArray("nodMech") instance=ExtResource("3")]
 nodMech = NodePath("../..")
+
+[node name="Crosshair" parent="Head" instance=ExtResource("6")]
+
+[node name="Arms" parent="." node_paths=PackedStringArray("nodMech", "nodCrosshair") instance=ExtResource("5")]
+nodMech = NodePath("..")
+nodCrosshair = NodePath("../Head/Crosshair")
 
 [node name="Dust" type="Node3D" parent="." node_paths=PackedStringArray("nodMech", "nodBurst", "nodStep", "nodWash")]
 script = ExtResource("4")

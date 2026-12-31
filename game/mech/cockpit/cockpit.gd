@@ -24,6 +24,9 @@ extends Node3D
 @export var fltHangBack: float = 0.0009
 ## Radians it lags for each radian per second of turning.
 @export var fltTurnLag: float = 0.022
+## How hard a shot and a landing punch knock it back.
+@export var fltShotKick: float = 0.07
+@export var fltPunchKick: float = 0.45
 @export var fltShiver: float = 0.0012
 ## How stiff the springs are, and how soon they come to rest (1 = without swinging past it).
 @export var fltStiff: float = 11.0
@@ -52,6 +55,9 @@ func _ready() -> void:
 		(nodPart as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	nodMech.stepped.connect(_on_stepped)
 	nodMech.landed.connect(_on_landed)
+	nodMech.nodArms.fired.connect(_on_fired)
+	nodMech.nodArms.swung.connect(_on_swung)
+	nodMech.nodArms.fist_landed.connect(_on_fist_landed)
 
 
 func _process(fltDelta: float) -> void:
@@ -106,3 +112,19 @@ func _on_stepped(bolLeft: bool) -> void:
 func _on_landed(fltSpeed: float) -> void:
 	_vc3OffSpeed.y -= minf(fltSpeed, 40.0) * fltLandDip
 	_vc3TiltSpeed.x -= minf(fltSpeed, 40.0) * 0.012
+
+
+func _on_fired(bolLeft: bool) -> void:
+	_vc3OffSpeed.z += fltShotKick
+	_vc3TiltSpeed.y += fltShotKick * (0.6 if bolLeft else -0.6)
+
+
+func _on_swung(bolLeft: bool, _bolPowered: bool) -> void:
+	_vc3OffSpeed.z -= fltPunchKick * 0.4
+	_vc3TiltSpeed.y -= fltPunchKick * (0.5 if bolLeft else -0.5)
+
+
+func _on_fist_landed(bolLeft: bool, bolPowered: bool) -> void:
+	var fltKick: float = fltPunchKick * (2.0 if bolPowered else 1.0)
+	_vc3OffSpeed.z += fltKick
+	_vc3TiltSpeed.y += fltKick * (0.7 if bolLeft else -0.7)

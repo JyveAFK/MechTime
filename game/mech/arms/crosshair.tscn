@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/mech/arms/crosshair.gd" id="1"]
+[ext_resource type="Shader" path="res://game/mech/arms/crosshair.gdshader" id="2"]
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ring"]
+render_priority = 100
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="dot"]
+render_priority = 101
+shader = ExtResource("2")
+shader_parameter/colLine = Color(1, 0.95, 0.85, 1)
+shader_parameter/fltInner = 0.0
+shader_parameter/fltOuter = 0.13
+
+[node name="Crosshair" type="Node3D" node_paths=PackedStringArray("nodRing", "nodDot")]
+script = ExtResource("1")
+nodRing = NodePath("Ring")
+nodDot = NodePath("Dot")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+material_override = SubResource("ring")
+cast_shadow = 0
+mesh = SubResource("quad")
+
+[node name="Dot" type="MeshInstance3D" parent="."]
+material_override = SubResource("dot")
+cast_shadow = 0
+mesh = SubResource("quad")

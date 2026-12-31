@@ -42,3 +42,32 @@ extends Resource
 @export var fltRefillTime: float = 25.0
 @export_range(0.0, 1.0) var fltHopFuel: float = 0.1
 @export_range(0.0, 1.0) var fltDashFuel: float = 0.1
+
+@export_group("Energy")
+## Seconds that fill an empty bar, and seconds after its last use before that starts.
+@export var fltEnergyTime: float = 5.0
+@export var fltEnergyWait: float = 1.0
+## Once it has run dry, the guns wait until this much is back.
+@export_range(0.0, 1.0) var fltEnergyBack: float = 0.2
+
+@export_group("Aim")
+## About how many seconds the guns are behind the crosshair, and the most degrees they fall behind.
+@export var fltAimLag: float = 0.09
+@export var fltAimBehind: float = 14.0
+
+@export_group("Punch")
+@export var fltPunchDamage: float = 60.0
+## A powered punch does this many times the damage.
+@export var fltPunchPower: float = 2.0
+## The part of a full energy bar that it takes.
+@export_range(0.0, 1.0) var fltPunchEnergy: float = 0.33
+## How far from the pilot's eyes a fist gets.
+@export var fltPunchReach: float = 12.0
+@export var fltFistSize: float = 1.4
+## Hold the button this many seconds for a powered punch.
+@export var fltPunchHold: float = 0.35
+## Seconds the arm draws back at least, flies, sticks where it hits, and takes to come back.
+@export var fltPunchDraw: float = 0.1
+@export var fltPunchTime: float = 0.24
+@export var fltPunchStuck: float = 0.09
+@export var fltPunchBack: float = 0.45

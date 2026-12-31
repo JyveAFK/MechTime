@@ -12,8 +12,10 @@
 [ext_resource type="Resource" path="res://game/valley/valley_ground.tres" id="9_surface"]
 [ext_resource type="PackedScene" path="res://game/valley/pad_marker.tscn" id="10_marker"]
 [ext_resource type="PackedScene" path="res://game/props/extraction_pad.tscn" id="11_pad"]
+[ext_resource type="PackedScene" path="res://game/combat/battle.tscn" id="13_battle"]
+[ext_resource type="PackedScene" path="res://game/combat/practice_target.tscn" id="14_target"]
 
-[node name="Main" type="Node3D" node_paths=PackedStringArray("nodTerrain", "nodMech", "nodInput", "nodCockpit", "nodSwitches", "nodExtraction", "lblInfo")]
+[node name="Main" type="Node3D" node_paths=PackedStringArray("nodTerrain", "nodMech", "nodInput", "nodCockpit", "nodSwitches", "nodExtraction", "nodTargets", "lblInfo")]
 script = ExtResource("1_main")
 nodTerrain = NodePath("NoiseTerrain")
 nodMech = NodePath("Mech")
@@ -21,15 +23,17 @@ nodInput = NodePath("PlayerInput")
 nodCockpit = NodePath("Mech/Seat/Cockpit")
 nodSwitches = NodePath("GraphicsSwitches")
 nodExtraction = NodePath("Extraction")
+nodTargets = NodePath("Targets")
 lblInfo = NodePath("Screen/Info")
 scnMarker = ExtResource("10_marker")
 
-[node name="GraphicsSwitches" type="Node" parent="." node_paths=PackedStringArray("nodTerrain", "nodSun", "nodSky", "nodDust")]
+[node name="GraphicsSwitches" type="Node" parent="." node_paths=PackedStringArray("nodTerrain", "nodSun", "nodSky", "nodDust", "nodEffects")]
 script = ExtResource("7_switches")
 nodTerrain = NodePath("../NoiseTerrain")
 nodSun = NodePath("../Sun")
 nodSky = NodePath("../NoiseTerrainSky")
 nodDust = NodePath("../Mech/Dust")
+nodEffects = NodePath("../Battle/Effects")
 resGround = ExtResource("9_surface")
 
 [node name="NoiseTerrain" type="Node3D" parent="." node_paths=PackedStringArray("target")]
@@ -41,6 +45,9 @@ shift_distance = 0.0
 [node name="Ground" type="Node" parent="." node_paths=PackedStringArray("nodTerrain")]
 script = ExtResource("5_ground")
 nodTerrain = NodePath("../NoiseTerrain")
+
+[node name="Battle" parent="." node_paths=PackedStringArray("nodGround") instance=ExtResource("13_battle")]
+nodGround = NodePath("../Ground")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.81915206, 0.35312894, -0.45198444, 0, 0.7880108, 0.6156615, 0.57357645, -0.5043204, 0.64550066, 0, 0, 0)
@@ -54,7 +61,8 @@ script = ExtResource("8_sky")
 terrain = NodePath("../NoiseTerrain")
 sun = NodePath("../Sun")
 
-[node name="Mech" parent="." node_paths=PackedStringArray("nodGround") instance=ExtResource("6_mech")]
+[node name="Mech" parent="." node_paths=PackedStringArray("nodGround", "nodBattle") instance=ExtResource("6_mech")]
+nodBattle = NodePath("../Battle")
 nodGround = NodePath("../Ground")
 
 [node name="PlayerInput" type="Node" parent="." node_paths=PackedStringArray("nodMech")]
@@ -73,6 +81,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 6.2)
 
 [node name="FuelDrum3" parent="Extraction" instance=ExtResource("3_drum")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, 0, 4.6)
+
+[node name="Targets" type="Node3D" parent="."]
+
+[node name="Target1" parent="Targets" node_paths=PackedStringArray("nodBattle") instance=ExtResource("14_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -32)
+nodBattle = NodePath("../../Battle")
+
+[node name="Target2" parent="Targets" node_paths=PackedStringArray("nodBattle") instance=ExtResource("14_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -40)
+nodBattle = NodePath("../../Battle")
+
+[node name="Target3" parent="Targets" node_paths=PackedStringArray("nodBattle") instance=ExtResource("14_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -62)
+nodBattle = NodePath("../../Battle")
+
+[node name="Target4" parent="Targets" node_paths=PackedStringArray("nodBattle") instance=ExtResource("14_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -80)
+nodBattle = NodePath("../../Battle")
+
+[node name="Target5" parent="Targets" node_paths=PackedStringArray("nodBattle") instance=ExtResource("14_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, -105)
+nodBattle = NodePath("../../Battle")
+
+[node name="Target6" parent="Targets" node_paths=PackedStringArray("nodBattle") instance=ExtResource("14_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -160)
+nodBattle = NodePath("../../Battle")
 
 [node name="Screen" type="CanvasLayer" parent="."]
 

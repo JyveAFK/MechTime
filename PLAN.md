@@ -80,8 +80,8 @@ Read on 30 December 2026, NoisyRacer too. Nothing was run for this plan: it rest
 - **Models are expected** in metres, facing -Z, with their origin at the base. For an arm, the "base" is its joint. The dock can correct scale, place and turn.
 - **Exported games contain your models** unless `user_models/*` is filtered out in the export preset. A public test build should filter them out.
 
-First ids: `mech/junker/body`, `mech/junker/legs`, `mech/junker/arm_left`, `mech/junker/arm_right`, `mech/junker/crane_left`,
-`mech/junker/crane_right`, `mech/junker/cockpit`, `weapon/autocannon`, `insect/swarmer`, `insect/nest`, `prop/fuel_drum`, `prop/extraction_pad`.
+First ids: `mech/junker/body`, `mech/junker/legs`, `mech/junker/arm_left`, `mech/junker/arm_right`,
+`mech/junker/crane_left_upper`, `..._lower` and `..._fist`, the same for `crane_right`, `mech/junker/cockpit`, `weapon/autocannon`, `insect/swarmer`, `insect/nest`, `prop/fuel_drum`, `prop/extraction_pad`.
 
 ### The others
 
@@ -121,6 +121,7 @@ Guesses to start tuning from.
 | Insects at once | 40 |
 
 Stage 2 added the numbers that this table lacks, such as how fast the mech gets going, the hop and the dash. They are in `game/mech/junker.tres`, and that file counts from then on.
+Stage 3 did the same for energy, aim and punches, and put the gun's numbers in `game/weapons/autocannon.tres`.
 
 ## What could go wrong
 
