@@ -120,6 +120,8 @@ Guesses to start tuning from.
 | Powered punch | twice the damage, for a third of the energy bar |
 | Insects at once | 40 |
 
+Stage 2 added the numbers that this table lacks, such as how fast the mech gets going, the hop and the dash. They are in `game/mech/junker.tres`, and that file counts from then on.
+
 ## What could go wrong
 
 | Risk | What we do about it |

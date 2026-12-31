@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/mech/cockpit/dial.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="face"]
+albedo_color = Color(0.05, 0.045, 0.04, 1)
+metallic = 0
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.4, 0.4, 0.4, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+albedo_color = Color(1, 0.82, 0.5, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(1, 0.3, 0.12, 1)
+shading_mode = 0
+
+[sub_resource type="CylinderMesh" id="disc"]
+material = SubResource("face")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.004
+radial_segments = 40
+rings = 1
+
+[sub_resource type="CylinderMesh" id="ring"]
+material = SubResource("rim")
+top_radius = 0.093
+bottom_radius = 0.093
+height = 0.01
+radial_segments = 40
+rings = 1
+
+[sub_resource type="CylinderMesh" id="hub"]
+material = SubResource("rim")
+top_radius = 0.01
+bottom_radius = 0.01
+height = 0.008
+radial_segments = 40
+rings = 1
+
+[sub_resource type="BoxMesh" id="needle"]
+material = SubResource("red")
+size = Vector3(0.004, 0.07, 0.002)
+
+[node name="Dial" type="Node3D" node_paths=PackedStringArray("nodNeedle")]
+script = ExtResource("1")
+nodNeedle = NodePath("Needle")
+matMark = SubResource("glow")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.006)
+mesh = SubResource("ring")
+cast_shadow = 0
+
+[node name="Face" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("disc")
+cast_shadow = 0
+
+[node name="Needle" type="Node3D" parent="."]
+
+[node name="Pointer" type="MeshInstance3D" parent="Needle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.028, 0.008)
+mesh = SubResource("needle")
+cast_shadow = 0
+
+[node name="Hub" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.008)
+mesh = SubResource("hub")
+cast_shadow = 0
+

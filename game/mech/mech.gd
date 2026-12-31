@@ -1,0 +1,169 @@
+class_name Mech
+extends Node3D
+## A mech: does what its orders ask, as far as its legs and fuel allow. GroundMover does the moving over the ground; this decides how
+## fast, how hard the jetpack pushes, and what that costs. Its origin is between its feet. It knows nothing of keys, gauges or dust:
+## those look at it and listen to its signals.
+
+## A foot came down.
+signal stepped(bolLeft: bool)
+## It came down after a flight or fall, at this many metres per second.
+signal landed(fltSpeed: float)
+signal dashed(vc3Way: Vector3)
+
+@export var resStats: MechStats
+@export var nodGround: Ground
+## Where the pilot's eyes are. Only the player's own orders turn it: nothing else ever tilts or shakes it, for VR.
+@export var nodHead: Node3D
+## Holds the cockpit. At the same height as the head, but it doesn't turn up and down with it.
+@export var nodSeat: Node3D
+
+var objOrders: MechOrders = MechOrders.new()
+var objMover: GroundMover
+## How full the tank is, 0 to 1.
+var fltFuel: float = 1.0
+## How much energy is left, 0 to 1. Punches and guns use it from stage 3 on.
+var fltEnergy: float = 1.0
+var bolJetOn: bool = false
+
+var _vc3Before: Vector3 = Vector3.ZERO # Where it was one physics step ago, to draw it smoothly in between.
+var _fltEyes: float = 0.0
+var _fltEyesBefore: float = 0.0
+var _bolJetHeld: bool = false
+var _bolBurntOut: bool = false # Ran dry with the jetpack held: it stays off until it is let go.
+var _vc2Dash: Vector2 = Vector2.ZERO
+var _fltDashLeft: float = 0.0
+var _fltDashWait: float = 0.0
+var _fltStride: float = 0.0 # Metres walked since the last step.
+var _bolLeft: bool = false
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+## Puts it on the ground here, looking along vc2Look, with a full tank. bolMoving = it follows its orders from now on.
+func start(vc2Place: Vector2, vc2Look: Vector2, bolMoving: bool) -> void:
+	if objMover == null:
+		objMover = GroundMover.new(nodGround)
+	objMover.place(vc2Place.x, vc2Place.y)
+	objOrders.let_go()
+	objOrders.fltYaw = atan2(-vc2Look.x, -vc2Look.y)
+	objOrders.fltPitch = 0.0
+	fltFuel = 1.0
+	bolJetOn = false
+	_fltDashLeft = 0.0
+	_fltDashWait = 0.0
+	_vc3Before = objMover.vc3Position
+	_fltEyes = _vc3Before.y
+	_fltEyesBefore = _fltEyes
+	set_physics_process(bolMoving)
+	_show(1.0)
+
+
+## Metres between the feet and the ground.
+func get_clearance() -> float:
+	return objMover.vc3Position.y - nodGround.get_height(objMover.vc3Position.x, objMover.vc3Position.z)
+
+
+func _process(_fltDelta: float) -> void:
+	if is_physics_processing():
+		_show(Engine.get_physics_interpolation_fraction())
+
+
+func _physics_process(fltDelta: float) -> void:
+	step(fltDelta)
+
+
+## One moment of fltDelta seconds.
+func step(fltDelta: float) -> void:
+	_vc3Before = objMover.vc3Position
+	_fltEyesBefore = _fltEyes
+	objMover.fltGravity = resStats.fltGravity
+	if objMover.fltSteepest != resStats.fltSteepest:
+		objMover.fltSteepest = resStats.fltSteepest
+	var fltPush: float = _run_jetpack(fltDelta)
+	var vc2Move: Vector2 = objOrders.vc2Move.limit_length(1.0).rotated(-objOrders.fltYaw)
+	_start_dash(vc2Move, fltDelta)
+	var vc2Wanted: Vector2 = vc2Move * resStats.fltJogSpeed
+	objMover.fltGrip = resStats.fltGrip
+	objMover.fltGripInAir = resStats.fltFallGrip
+	if _fltDashLeft > 0.0:
+		_fltDashLeft -= fltDelta
+		vc2Wanted = _vc2Dash * resStats.fltDashSpeed
+		objMover.fltGrip = resStats.fltDashGrip
+		objMover.fltGripInAir = resStats.fltDashGrip
+	elif bolJetOn:
+		vc2Wanted = vc2Move * resStats.fltFlySpeed
+		objMover.fltGripInAir = resStats.fltFlyGrip
+	elif not objMover.bolOnGround and vc2Move != Vector2.ZERO:
+		# Falling can turn it, but not slow it down.
+		vc2Wanted = vc2Move * maxf(Vector2(objMover.vc3Velocity.x, objMover.vc3Velocity.z).length(), resStats.fltJogSpeed)
+	var bolFlew: bool = not objMover.bolOnGround
+	var fltFall: float = -objMover.vc3Velocity.y
+	objMover.step(vc2Wanted, fltPush, fltDelta)
+	if objMover.bolOnGround:
+		if bolFlew:
+			_fltStride = 0.0
+			landed.emit(maxf(fltFall, 0.0))
+		_count_steps()
+		if not bolJetOn:
+			fltFuel = minf(fltFuel + fltDelta / resStats.fltRefillTime, 1.0)
+	# The ground is made of flat triangles; the eyes glide over their edges.
+	var fltFeet: float = objMover.vc3Position.y
+	_fltEyes = clampf(lerpf(_fltEyes, fltFeet, 1.0 - exp(-15.0 * fltDelta)), fltFeet - 1.0, fltFeet + 1.0) if objMover.bolOnGround else fltFeet
+
+
+## Burns fuel, and gives how hard the jetpack pushes up.
+func _run_jetpack(fltDelta: float) -> float:
+	var bolPressed: bool = objOrders.bolJet and not _bolJetHeld
+	_bolJetHeld = objOrders.bolJet
+	if not objOrders.bolJet:
+		_bolBurntOut = false
+	if bolPressed and objMover.bolOnGround and fltFuel > 0.0:
+		var fltShare: float = minf(fltFuel / maxf(resStats.fltHopFuel, 0.001), 1.0) # The last drops give a smaller hop.
+		fltFuel = maxf(fltFuel - resStats.fltHopFuel, 0.0)
+		objMover.vc3Velocity.y = resStats.fltHopSpeed * fltShare
+		objMover.bolOnGround = false
+	bolJetOn = objOrders.bolJet and fltFuel > 0.0 and not _bolBurntOut
+	if not bolJetOn:
+		_bolBurntOut = objOrders.bolJet
+		return 0.0
+	fltFuel = maxf(fltFuel - fltDelta / resStats.fltFlightTime, 0.0)
+	if objMover.vc3Velocity.y >= resStats.fltRiseSpeed:
+		return resStats.fltGravity # Holds its speed.
+	return resStats.fltCatchPush if objMover.vc3Velocity.y < 0.0 else resStats.fltPush
+
+
+func _start_dash(vc2Move: Vector2, fltDelta: float) -> void:
+	_fltDashWait -= fltDelta
+	if not objOrders.bolDash:
+		return
+	objOrders.bolDash = false
+	if _fltDashWait > 0.0 or fltFuel < resStats.fltDashFuel:
+		return
+	fltFuel -= resStats.fltDashFuel
+	_vc2Dash = vc2Move.normalized() if vc2Move != Vector2.ZERO else Vector2.UP.rotated(-objOrders.fltYaw)
+	_fltDashLeft = resStats.fltDashTime
+	_fltDashWait = resStats.fltDashWait
+	objMover.vc3Velocity.y = maxf(objMover.vc3Velocity.y, 0.0) # A dash in the air breaks the fall.
+	dashed.emit(Vector3(_vc2Dash.x, 0.0, _vc2Dash.y))
+
+
+func _count_steps() -> void:
+	var fltSpeed: float = Vector2(objMover.vc3Velocity.x, objMover.vc3Velocity.z).length()
+	if fltSpeed < 0.5 or fltSpeed > resStats.fltJogSpeed * 1.3 or objMover.bolSliding:
+		return # Standing, or skidding.
+	_fltStride += Vector2(objMover.vc3Position.x - _vc3Before.x, objMover.vc3Position.z - _vc3Before.z).length()
+	if _fltStride > 3.0 + fltSpeed * 0.28: # Longer steps when it jogs: about two a second.
+		_fltStride = 0.0
+		_bolLeft = not _bolLeft
+		stepped.emit(_bolLeft)
+
+
+## Draws it where it is, fltPart (0 to 1) of the way from the last physics step to this one.
+func _show(fltPart: float) -> void:
+	position = _vc3Before.lerp(objMover.vc3Position, fltPart)
+	rotation.y = objOrders.fltYaw
+	nodHead.position.y = resStats.fltEyeHeight + lerpf(_fltEyesBefore, _fltEyes, fltPart) - position.y
+	nodSeat.position.y = nodHead.position.y
+	nodHead.rotation.x = objOrders.fltPitch

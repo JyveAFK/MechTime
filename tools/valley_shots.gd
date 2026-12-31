@@ -1,7 +1,8 @@
 extends SceneTree
 ## Plays the main scene by itself and saves pictures to user://shots: from each pad, along the valley, and up at the cliffs. For looking
 ## at a change without playing it. Needs a display: godot --path . -s tools/valley_shots.gd
-## Add "-- --only=drop,cliff" to pick some, "--off" to turn all graphics switches off, "--text" to keep the text on.
+## Add "-- --only=drop,cliff" to pick some, "--off" to turn all graphics switches off, "--text" to keep the text on,
+## "--bare" to leave out the cockpit.
 
 ## Name, route point to stand at (or -1 to use the pad), metres up, degrees down and to the left of the way along the valley.
 const VAR_SHOT_ARRAY: Array[Array] = [
@@ -27,7 +28,7 @@ func _run() -> void:
 	var nodMain: Node = (load("res://game/main.tscn") as PackedScene).instantiate()
 	root.add_child(nodMain)
 	var nodTerrain: NoiseTerrain = nodMain.get("nodTerrain") as NoiseTerrain
-	var nodWalker: TestWalker = nodMain.get("nodWalker") as TestWalker
+	var nodMech: Mech = nodMain.get("nodMech") as Mech
 	var resValley: ValleySettings = nodTerrain.settings as ValleySettings
 	if strOptionArray.has("--off"):
 		for strSwitch: String in GraphicsSwitches.DIC_SWITCHES:
@@ -43,16 +44,18 @@ func _run() -> void:
 		await process_frame
 	if not strOptionArray.has("--text"):
 		(nodMain.get("lblInfo") as Label).visible = false
+	(nodMain.get("nodCockpit") as Cockpit).visible = not strOptionArray.has("--bare")
 	DirAccess.make_dir_recursive_absolute("user://shots")
 	for varShot: Array in VAR_SHOT_ARRAY:
 		if not strOnlyArray.is_empty() and not varShot[0] in strOnlyArray:
 			continue
 		var intPoint: int = varShot[1]
 		var vc2At: Vector2 = resValley.vc2RouteArray[intPoint]
-		nodWalker.start(vc2At, resValley.vc2RouteArray[intPoint + 2] - vc2At, false)
-		nodWalker.position.y += float(varShot[2])
-		nodWalker.nodCamera.rotation_degrees.x = float(varShot[3])
-		nodWalker.rotation_degrees.y += float(varShot[4])
+		nodMech.start(vc2At, resValley.vc2RouteArray[intPoint + 2] - vc2At, false)
+		nodMech.position.y += float(varShot[2])
+		nodMech.objOrders.turn(Vector2(deg_to_rad(-float(varShot[4])), deg_to_rad(-float(varShot[3]))))
+		nodMech.nodHead.rotation.x = nodMech.objOrders.fltPitch
+		nodMech.rotation.y = nodMech.objOrders.fltYaw
 		var intStart: int = Time.get_ticks_msec()
 		RenderingServer.render_loop_enabled = false
 		for intFrame: int in 4:
