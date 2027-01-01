@@ -23,6 +23,17 @@
 [ext_resource type="PackedScene" path="res://game/mission/wreck.tscn" id="21_wreck"]
 [ext_resource type="Script" path="res://game/mission/scrap_field.gd" id="22_scrap"]
 [ext_resource type="PackedScene" path="res://game/mission/scrap.tscn" id="23_piece"]
+[ext_resource type="Script" path="res://game/hangar/hangar.gd" id="24_hangar"]
+[ext_resource type="Script" path="res://game/hangar/upgrade.gd" id="25_upgrade"]
+[ext_resource type="Script" path="res://game/weapons/gun_stats.gd" id="26_gun"]
+[ext_resource type="Resource" path="res://game/weapons/autocannon.tres" id="gun_autocannon"]
+[ext_resource type="Resource" path="res://game/weapons/scattergun.tres" id="gun_scattergun"]
+[ext_resource type="Resource" path="res://game/weapons/rocket_launcher.tres" id="gun_rocket_launcher"]
+[ext_resource type="Resource" path="res://game/hangar/upgrades/plating.tres" id="up_plating"]
+[ext_resource type="Resource" path="res://game/hangar/upgrades/tank.tres" id="up_tank"]
+[ext_resource type="Resource" path="res://game/hangar/upgrades/pump.tres" id="up_pump"]
+[ext_resource type="Resource" path="res://game/hangar/upgrades/dynamo.tres" id="up_dynamo"]
+[ext_resource type="Resource" path="res://game/hangar/upgrades/feet.tres" id="up_feet"]
 
 [node name="Main" type="Node3D" node_paths=PackedStringArray("nodTerrain", "nodMech", "nodMission", "nodCockpit", "nodSwitches", "nodExtraction", "nodGoal", "nodTargets", "nodSwarm", "nodNests", "lblInfo")]
 script = ExtResource("1_main")
@@ -159,7 +170,7 @@ nodSwarm = NodePath("../../Swarm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2843, 0, -2222)
 nodSwarm = NodePath("../../Swarm")
 
-[node name="Mission" type="Node" parent="." node_paths=PackedStringArray("nodMech", "nodInput", "nodCockpit", "nodCarrier", "nodSwarm", "nodScrap", "nodNests")]
+[node name="Mission" type="Node" parent="." node_paths=PackedStringArray("nodMech", "nodInput", "nodCockpit", "nodCarrier", "nodSwarm", "nodScrap", "nodNests", "nodHangar")]
 script = ExtResource("18_mission")
 resPlan = ExtResource("19_plan")
 resValley = ExtResource("4_valley")
@@ -170,6 +181,13 @@ nodCarrier = NodePath("../Carrier")
 nodSwarm = NodePath("../Swarm")
 nodScrap = NodePath("../Scrap")
 nodNests = NodePath("../Nests")
+nodHangar = NodePath("../Hangar")
+
+[node name="Hangar" type="Node" parent="." node_paths=PackedStringArray("nodMech")]
+script = ExtResource("24_hangar")
+nodMech = NodePath("../Mech")
+resGunArray = Array[ExtResource("26_gun")]([ExtResource("gun_autocannon"), ExtResource("gun_scattergun"), ExtResource("gun_rocket_launcher")])
+resUpgradeArray = Array[ExtResource("25_upgrade")]([ExtResource("up_plating"), ExtResource("up_tank"), ExtResource("up_pump"), ExtResource("up_dynamo"), ExtResource("up_feet")])
 
 [node name="Carrier" parent="." instance=ExtResource("20_carrier")]
 

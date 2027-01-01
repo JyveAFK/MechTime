@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GunStats" format=3]
+
+[ext_resource type="Script" path="res://game/weapons/gun_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/weapons/scattergun.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+strId = "scattergun"
+strName = "SCATTERGUN"
+strText = "Tears up whatever is close, and does little further off. Shoots with energy."
+scnModel = ExtResource("2")
+intPrice = 60
+fltDamage = 7.0
+intPellets = 10
+fltRate = 1.4
+fltShotSpeed = 320.0
+fltRange = 70.0
+fltEnergy = 0.06
+fltStray = 6.0
+fltRecoil = 0.9

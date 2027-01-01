@@ -31,6 +31,8 @@ extends Resource
 @export var fltGroupFar: float = 110.0
 
 @export_group("Extraction")
+## Scrap paid for getting it done, on top of what was collected.
+@export var intReward: int = 40
 ## Seconds from reaching the extraction pad until the carrier is there.
 @export var fltCarrierTime: float = 18.0
 ## Metres above the pad at which it waits, and how fast it pulls the mech up.

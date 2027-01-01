@@ -13,6 +13,9 @@ extends Node3D
 @export var nodEnergy: CockpitBar
 @export var nodArmourBar: CockpitBar
 @export var nodCompass: CockpitCompass
+## How many shots are left in guns that have rounds.
+@export var nodRounds: Node3D
+@export var lblRounds: Label3D
 ## Briefing, map and result, and the line of text on the dashboard.
 @export var nodScreen: MissionScreen
 
@@ -110,7 +113,16 @@ func _show_gauges() -> void:
 	nodFuel.fltValue = nodMech.fltFuel
 	nodEnergy.fltValue = nodMech.fltEnergy
 	nodArmourBar.fltValue = nodMech.nodArmour.fltLeft / nodMech.nodArmour.fltMost
+	_show_rounds()
 	nodCompass.show_way(nodMech.objOrders.fltYaw, strPlace, vc3Place - nodMech.position, fltPlaceAway)
+
+
+func _show_rounds() -> void:
+	var nodLeft: GunArm = nodMech.nodArms.nodGunLeft
+	var nodRight: GunArm = nodMech.nodArms.nodGunRight
+	nodRounds.visible = nodLeft.resGun.intRounds > 0 or nodRight.resGun.intRounds > 0
+	if nodRounds.visible:
+		MissionScreen.write(lblRounds, "%s   |   %s" % [str(nodLeft.intRounds) if nodLeft.resGun.intRounds > 0 else "-", str(nodRight.intRounds) if nodRight.resGun.intRounds > 0 else "-"])
 
 
 func _on_stepped(bolLeft: bool) -> void:

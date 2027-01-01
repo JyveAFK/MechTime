@@ -23,6 +23,7 @@ func _run() -> void:
 			seed(int(strOption.trim_prefix("--seed=")))
 	_nodMain = (load("res://game/main.tscn") as PackedScene).instantiate()
 	(_nodMain.get_node("NoiseTerrain") as NoiseTerrain).target_fps = 0
+	_nodMain.set("strSaveFile", "") # Never the player's own campaign.
 	root.add_child(_nodMain)
 	_nodMission = _nodMain.get("nodMission") as Mission
 	_nodMech = _nodMission.nodMech

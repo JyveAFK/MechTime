@@ -31,7 +31,7 @@ The order can change once version one has been played.
 
 | Stage | What gets built |
 | --- | --- |
-| **6. The hangar** | Repairs, upgrades and weapon swaps paid with scrap, a second and third gun, and a saved campaign |
+| **6. The hangar** | Repairs, upgrades and weapon swaps paid with scrap, a second and third gun, and a saved campaign. Built; its prices are in `game/hangar/upgrades/` and `game/weapons/` |
 | **7. Big salvage** | Tagging for the sky crane and holding the spot, and big parts carried by a crane arm |
 | **8. Enemy mechs** | The first enemy mech, and the insects and mechs fighting each other. Shields |
 | **9. Losing your mech** | Ejecting for real, the backup mech, and the race back to your wreck |

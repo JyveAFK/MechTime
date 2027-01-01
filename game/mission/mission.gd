@@ -1,7 +1,7 @@
 class_name Mission
 extends Node
 ## One mission from start to end: the briefing in the carrier, the drop, the way to the goal, the fight back, the extraction and the result. At
-## zero armour the pilot is thrown out, and the mission starts again. It only says when things happen: the numbers and texts are in its
+## zero armour the pilot is thrown out, and the mission starts again. In the carrier the cockpit's screen also has the Hangar. It only says when things happen: the numbers and texts are in its
 ## MissionPlan. begin() starts it, once the ground's height is known.
 
 signal stage_changed(intStage: Stage)
@@ -25,6 +25,7 @@ enum Stage {
 @export var nodScrap: ScrapField
 ## Holds the nests, to count those that were destroyed.
 @export var nodNests: Node
+@export var nodHangar: Hangar
 
 var intStage: Stage = Stage.WAIT
 ## The land round the drop is finished. No launch before that.
@@ -34,6 +35,10 @@ var bolWon: bool = false
 ## Seconds since the launch.
 var fltTime: float = 0.0
 
+## The screen shows the hangar rather than the briefing.
+var bolHangarPage: bool = false
+
+var _bolBriefingNext: bool = false # After the hangar, rather than folding the screen away.
 var _bolLanded: bool = false # Since the launch.
 var _bolCalled: bool = false # The carrier is on its way to the extraction.
 var _fltGroup: float = 0.0
@@ -46,6 +51,7 @@ func _ready() -> void:
 	nodInput.screen_asked.connect(ask_screen)
 	nodInput.use_asked.connect(ask_use)
 	nodInput.launch_asked.connect(ask_launch)
+	nodInput.menu_asked.connect(ask_menu)
 	nodMech.nodArmour.broke.connect(_on_mech_broke)
 	nodMech.landed.connect(func(_fltSpeed: float) -> void: _bolLanded = true)
 	nodSwarm.died.connect(func(nodInsect: Insect) -> void: nodScrap.drop(nodInsect.vc3Position, 1))
@@ -63,21 +69,39 @@ func begin() -> void:
 	_go(Stage.WAIT)
 
 
-## Pulls the screen down, or folds it away.
+## Pulls the screen down, or folds it away. In the carrier the hangar comes in between.
 func ask_screen() -> void:
-	if intStage in [Stage.WAIT, Stage.OUT, Stage.BACK]:
-		nodCockpit.nodScreen.bolOpen = not nodCockpit.nodScreen.bolOpen
+	var nodScreen: MissionScreen = nodCockpit.nodScreen
+	if intStage == Stage.OUT or intStage == Stage.BACK:
+		nodScreen.bolOpen = not nodScreen.bolOpen
+	elif intStage == Stage.WAIT:
+		if nodScreen.bolOpen and not bolHangarPage:
+			_open_hangar(false)
+		elif nodScreen.bolOpen and not _bolBriefingNext:
+			nodScreen.bolOpen = false
+		else:
+			nodScreen.bolOpen = true
+			bolHangarPage = false
+			_bolBriefingNext = false
 
 
-## Accepts the briefing, or leaves the result.
+func ask_menu(vc2Way: Vector2i) -> void:
+	if intStage == Stage.WAIT and nodCockpit.nodScreen.bolOpen and bolHangarPage:
+		nodHangar.move(vc2Way)
+
+
+## Accepts the briefing, buys in the hangar, or leaves the result.
 func ask_use() -> void:
-	if intStage == Stage.WAIT and nodCockpit.nodScreen.bolOpen:
+	if intStage == Stage.WAIT and nodCockpit.nodScreen.bolOpen and bolHangarPage:
+		nodHangar.use()
+	elif intStage == Stage.WAIT and nodCockpit.nodScreen.bolOpen:
 		bolAccepted = true
 		nodCockpit.nodScreen.bolOpen = false
 	elif intStage == Stage.RESULT:
 		var bolAgain: bool = not bolWon
 		begin()
 		bolAccepted = bolAgain # Whoever lost has read it.
+		_open_hangar(not bolAgain)
 
 
 func ask_launch() -> void:
@@ -88,6 +112,13 @@ func ask_launch() -> void:
 	nodCarrier.leave()
 	_go(Stage.OUT)
 	nodMech.release()
+
+
+func _open_hangar(bolThenBriefing: bool) -> void:
+	nodHangar.look()
+	bolHangarPage = true
+	_bolBriefingNext = bolThenBriefing
+	nodCockpit.nodScreen.bolOpen = true
 
 
 func get_nests_destroyed() -> int:
@@ -109,11 +140,15 @@ func _put_in_carrier() -> void:
 	nodSwarm.restart()
 	nodScrap.restart()
 	var vc2Drop: Vector2 = resValley.get_pad(resPlan.strDrop).vc2Place
+	nodHangar.fit_out()
 	nodMech.start(vc2Drop, resValley.get_way_on(vc2Drop), true)
+	nodHangar.set_armour()
 	nodMech.nodArmour.bolSafe = true
 	nodMech.hold(nodMech.objMover.vc3Position + Vector3.UP * resPlan.fltDropHeight)
 	nodCarrier.wait_at(nodMech.vc3Held, nodMech.objOrders.fltYaw)
 	nodCockpit.nodScreen.bolOpen = false
+	bolHangarPage = false
+	_bolBriefingNext = false
 
 
 func _physics_process(fltDelta: float) -> void:
@@ -153,7 +188,7 @@ func _process(_fltDelta: float) -> void:
 		nodMech.fltEjected = resPlan.fltEjectHeight * ease(clampf(_fltEject / resPlan.fltEjectTime, 0.0, 1.0), 0.45)
 	var nodScreen: MissionScreen = nodCockpit.nodScreen
 	nodMech.nodArms.nodCrosshair.visible = nodInput.bolPlaying and not nodScreen.bolOpen
-	nodScreen.show_line(_get_line(), nodScrap.intCount)
+	nodScreen.show_line(_get_line(), nodHangar.objCampaign.intScrap if intStage == Stage.WAIT or intStage == Stage.RESULT else nodScrap.intCount)
 	_point_compass()
 	if nodScreen.bolOpen:
 		_fill_screen()
@@ -196,8 +231,10 @@ func _on_mech_broke(_objHit: Hit) -> void:
 
 func _finish(bolDone: bool) -> void:
 	bolWon = bolDone
-	_strResult = "Time  %s\nInsects killed  %d\nNests destroyed  %d of %d\nScrap  %d\nArmour left  %.0f%%" % [_get_clock(), nodSwarm.intKilled, get_nests_destroyed(),
-			nodNests.get_child_count(), nodScrap.intCount, 100.0 * nodMech.nodArmour.fltLeft / nodMech.nodArmour.fltMost]
+	var intReward: int = resPlan.intReward if bolWon else 0
+	nodHangar.finish(bolWon, nodScrap.intCount + intReward)
+	_strResult = "Time  %s\nInsects killed  %d\nNests destroyed  %d of %d\nArmour left  %.0f%%\n\nScrap collected  %d\nReward  %d\nScrap to spend  %d" % [_get_clock(), nodSwarm.intKilled, get_nests_destroyed(),
+			nodNests.get_child_count(), 100.0 * nodMech.nodArmour.fltLeft / nodMech.nodArmour.fltMost, nodScrap.intCount, intReward, nodHangar.objCampaign.intScrap]
 	print("[Mission] %s: %s" % ["done" if bolWon else "mech lost", _strResult.replace("\n", ", ")])
 	var fltTook: float = fltTime
 	if not bolWon:
@@ -210,6 +247,8 @@ func _finish(bolDone: bool) -> void:
 func _get_line() -> String:
 	match intStage:
 		Stage.WAIT:
+			if nodCockpit.nodScreen.bolOpen and bolHangarPage:
+				return "W / S: CHOOSE"
 			if not bolAccepted:
 				return "R / Y: ACCEPT" if nodCockpit.nodScreen.bolOpen else "TAB / VIEW: BRIEFING"
 			return "SPACE / A: LAUNCH" if bolLandReady else "WAITING FOR THE VALLEY"
@@ -232,13 +271,17 @@ func _fill_screen() -> void:
 	var nodScreen: MissionScreen = nodCockpit.nodScreen
 	match intStage:
 		Stage.WAIT:
-			nodScreen.show_page(resPlan.strTitle, resPlan.strBriefing, "SPACE / A: LAUNCH" if bolAccepted else "R / Y: ACCEPT")
+			if bolHangarPage:
+				nodScreen.show_hangar(nodHangar, "HANGAR: %d SCRAP" % nodHangar.objCampaign.intScrap, "%s      TAB / VIEW: %s" % [
+						"COULD NOT SAVE" if nodHangar.bolSaveFailed else nodHangar.get_hint(), "BRIEFING" if _bolBriefingNext else "CLOSE"])
+			else:
+				nodScreen.show_page(resPlan.strTitle, resPlan.strBriefing, "%s      TAB / VIEW: HANGAR" % ("SPACE / A: LAUNCH" if bolAccepted else "R / Y: ACCEPT"))
 		Stage.OUT, Stage.BACK:
 			var bolBack: bool = intStage == Stage.BACK
 			nodScreen.show_page(resPlan.strTitle, "%s  %s\n%s  %s\n\nTime  %s\nInsects killed  %d\nNests destroyed  %d of %d\nScrap  %d" % ["DONE" if bolBack else "NOW", resPlan.strOrderOut,
 					"NOW" if bolBack else "THEN", resPlan.strOrderBack, _get_clock(), nodSwarm.intKilled, get_nests_destroyed(), nodNests.get_child_count(), nodScrap.intCount], "TAB / VIEW: CLOSE")
 		Stage.RESULT:
-			nodScreen.show_page("MISSION DONE" if bolWon else "MECH LOST", _strResult, "R / Y: BACK TO THE BRIEFING" if bolWon else "R / Y: TRY AGAIN")
+			nodScreen.show_page("MISSION DONE" if bolWon else "MECH LOST", _strResult, "R / Y: HANGAR")
 
 
 ## The arrow shows the way through the valley, not straight through the cliffs.

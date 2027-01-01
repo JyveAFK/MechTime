@@ -30,9 +30,22 @@ var _fltPitch: float = 0.0
 
 func _ready() -> void:
 	# The mech has no body yet, and the arms alone would throw an odd shadow.
-	for nodPart: Node in find_children("*", "GeometryInstance3D", true, false):
-		(nodPart as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hide_shadows(self)
+	show_plates(0)
 	nodMech.started.connect(_on_started)
+
+
+static func hide_shadows(nodAny: Node) -> void:
+	for nodPart: Node in nodAny.find_children("*", "GeometryInstance3D", true, false):
+		(nodPart as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The plates of the armour upgrade: the nodes in the groups "plates_1" to "plates_3", up to this step.
+func show_plates(intSteps: int) -> void:
+	for nodPart: Node in find_children("*", "MeshInstance3D", true, false):
+		for intStep: int in range(1, 4):
+			if nodPart.is_in_group("plates_%d" % intStep):
+				(nodPart as MeshInstance3D).visible = intStep <= intSteps
 
 
 func _on_started() -> void:

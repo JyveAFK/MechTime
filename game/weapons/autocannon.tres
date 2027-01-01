@@ -5,4 +5,7 @@
 
 [resource]
 script = ExtResource("1")
+strId = "autocannon"
+strName = "AUTOCANNON"
+strText = "Good at every distance. Shoots with energy."
 scnModel = ExtResource("2")

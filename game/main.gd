@@ -21,6 +21,9 @@ extends Node3D
 ## One is put on every pad: see pad_marker.gd.
 @export var scnMarker: PackedScene
 
+## Where the campaign is kept between games. "" = nowhere: for the tools, so that they never touch the player's own.
+@export var strSaveFile: String = "user://campaign.cfg"
+
 ## The land within this many metres has to be finished before the loading text goes.
 const FLT_READY_RADIUS: float = 500.0
 
@@ -33,6 +36,7 @@ var _intPad: int = 0
 
 func _ready() -> void:
 	_resValley = nodTerrain.settings as ValleySettings
+	nodMission.nodHangar.open(strSaveFile)
 	nodTerrain.stage_started.connect(_on_stage_started)
 	nodTerrain.progress.connect(_on_progress)
 	_show_loading()
@@ -126,6 +130,6 @@ func _show_info() -> void:
 	for strSwitch: String in GraphicsSwitches.DIC_SWITCHES:
 		strText += "%d: %s %s   " % [intKey, GraphicsSwitches.DIC_SWITCHES[strSwitch], "on" if nodSwitches.get(strSwitch) else "off"]
 		intKey += 1
-	strText += "\nWASD and mouse, Ctrl: walk, Space: jetpack (tap to hop), Shift: dash (in the air, looking down: dive)\nMouse buttons: guns, Q and E: punch (hold for power), Tab: briefing and map, R: accept\nF3: hide this, F4: 40 insects at once, F5: next pad, Esc: free the mouse"
-	strText += "\nGamepad: sticks, A: jetpack, B: dash or dive, triggers: guns, shoulder buttons: punch (hold for power), View: briefing and map, Y: accept"
+	strText += "\nWASD and mouse, Ctrl: walk, Space: jetpack (tap to hop), Shift: dash (in the air, looking down: dive)\nMouse buttons: guns, Q and E: punch (hold for power), Tab: briefing, hangar and map, R: accept or buy, WASD or arrows: choose in the hangar\nF3: hide this, F4: 40 insects at once, F5: next pad, Esc: free the mouse"
+	strText += "\nGamepad: sticks, A: jetpack, B: dash or dive, triggers: guns, shoulder buttons: punch (hold for power), View: briefing, hangar and map, Y: accept or buy, stick or D-pad: choose in the hangar"
 	lblInfo.text = strText

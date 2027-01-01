@@ -1,11 +1,12 @@
 class_name MissionScreen
 extends Node3D
 ## The mission in the cockpit: a screen that folds down from the roof with a title, a text and a map, and a line on the dashboard that is always
-## there. It shows what it is given; Mission decides what that is.
+## there. In the carrier it also has the hangar's page. It shows what it is given; Mission decides what that is.
 
 ## The screen, turning on its upper edge.
 @export var nodFold: Node3D
 @export var nodMap: MissionMap
+@export var nodHangarPage: HangarScreen
 @export var lblTitle: Label3D
 @export var lblText: Label3D
 @export var lblFoot: Label3D
@@ -31,17 +32,31 @@ func _process(fltDelta: float) -> void:
 
 
 func show_page(strTitle: String, strText: String, strFoot: String) -> void:
-	_write(lblTitle, strTitle)
-	_write(lblText, strText)
-	_write(lblFoot, strFoot)
+	_turn_to(false)
+	write(lblTitle, strTitle)
+	write(lblText, strText)
+	write(lblFoot, strFoot)
+
+
+func show_hangar(nodHangar: Hangar, strTitle: String, strFoot: String) -> void:
+	_turn_to(true)
+	write(lblTitle, strTitle)
+	write(lblFoot, strFoot)
+	nodHangarPage.show_rows(nodHangar)
+
+
+func _turn_to(bolHangar: bool) -> void:
+	nodHangarPage.visible = bolHangar
+	nodMap.visible = not bolHangar
+	lblText.visible = not bolHangar
 
 
 func show_line(strText: String, intScrap: int) -> void:
-	_write(lblLine, strText)
-	_write(lblScrap, "SCRAP %d" % intScrap)
+	write(lblLine, strText)
+	write(lblScrap, "SCRAP %d" % intScrap)
 
 
 ## A label is drawn anew for every text it is given, so it only gets new ones.
-func _write(lblAny: Label3D, strText: String) -> void:
+static func write(lblAny: Label3D, strText: String) -> void:
 	if lblAny.text != strText:
 		lblAny.text = strText

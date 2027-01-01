@@ -181,13 +181,26 @@ func _test_extraction() -> void:
 	_check("and pulls it up", _is(Mission.Stage.LIFT) and _nodMech.objMover.vc3Position.y > 55.0, _detail())
 	await _wait(5.0)
 	_check("then comes the result", _is(Mission.Stage.RESULT) and _nodMission.bolWon and _nodScreen.bolOpen and _nodScreen.lblTitle.text == "MISSION DONE", _nodScreen.lblText.text.replace("\n", ", "))
+	var intBooked: int = _nodScrap.intCount + _nodMission.resPlan.intReward
 	await _press("use")
 	await _wait(0.2)
+	_check("the hangar opens, with the scrap in it", _is(Mission.Stage.WAIT) and _nodMission.bolHangarPage and _nodScreen.bolOpen and _nodScreen.nodHangarPage.visible
+			and _nodMission.nodHangar.objCampaign.intScrap == intBooked and intBooked >= _nodMission.resPlan.intReward, "%d" % intBooked)
+	for intKey: Key in [KEY_S, KEY_DOWN]:
+		for bolDown: bool in [true, false]:
+			var evtKey: InputEventKey = InputEventKey.new()
+			evtKey.physical_keycode = intKey
+			evtKey.pressed = bolDown
+			Input.parse_input_event(evtKey)
+			await _wait(0.1)
+	_check("keys choose a row, one at a time", _nodMission.nodHangar.intRow == 2 and _nodMech.objOrders.vc2Move == Vector2.ZERO, "row %d" % _nodMission.nodHangar.intRow)
+	await _press("jetpack")
+	await _press("screen")
+	_check("then the briefing again", _is(Mission.Stage.WAIT) and _nodScreen.bolOpen and not _nodMission.bolHangarPage and not _nodScreen.nodHangarPage.visible, _nodScreen.lblTitle.text)
 	_check("and a new start, with everything back", _is(Mission.Stage.WAIT) and not _nodMission.bolAccepted and _nodScrap.intCount == 0 and _nodMission.get_nests_destroyed() == 0 and _nodSwarm.get_alive_count() == 0, _detail())
 
 
 func _test_loss() -> void:
-	_nodMission.ask_screen()
 	_nodMission.ask_use()
 	_nodMission.ask_launch()
 	await _wait(12.0)
@@ -197,7 +210,7 @@ func _test_loss() -> void:
 	await _wait(2.0)
 	_check("at zero armour the pilot is thrown out", _is(Mission.Stage.EJECT) and _nodMech.nodHead.position.y > 30.0 and _nodMech.nodSeat.position.y < 10.0, "%.0f m up" % _nodMech.nodHead.position.y)
 	await _wait(4.0)
-	_check("and is back in the carrier with the result", _is(Mission.Stage.RESULT) and not _nodMission.bolWon and _nodMech.nodHead.position.y < 10.0 and _nodMech.nodArmour.fltLeft == 100.0 and _nodScreen.lblTitle.text == "MECH LOST", _nodScreen.lblText.text.replace("\n", ", "))
+	_check("and is back in the carrier with the result", _is(Mission.Stage.RESULT) and not _nodMission.bolWon and _nodMech.nodHead.position.y < 10.0 and _nodMech.nodArmour.fltLeft == 50.0 and _nodScreen.lblTitle.text == "MECH LOST", _nodScreen.lblText.text.replace("\n", ", "))
 	await _press("use")
 	_nodMission.bolLandReady = true
 	await _press("jetpack")

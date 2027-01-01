@@ -110,7 +110,7 @@ particles_anim_loop = false
 material = SubResource("puff")
 size = Vector2(0.28, 0.28)
 
-[node name="Cockpit" type="Node3D" node_paths=PackedStringArray("nodSway", "nodSpeed", "nodHeight", "nodFuel", "nodEnergy", "nodArmourBar", "nodCompass", "nodScreen")]
+[node name="Cockpit" type="Node3D" node_paths=PackedStringArray("nodSway", "nodSpeed", "nodHeight", "nodFuel", "nodEnergy", "nodArmourBar", "nodCompass", "nodRounds", "lblRounds", "nodScreen")]
 script = ExtResource("1")
 nodSway = NodePath("Sway")
 nodSpeed = NodePath("Sway/Speed")
@@ -119,6 +119,8 @@ nodFuel = NodePath("Sway/Fuel")
 nodEnergy = NodePath("Sway/Energy")
 nodArmourBar = NodePath("Sway/Armour")
 nodCompass = NodePath("Sway/Compass")
+nodRounds = NodePath("Sway/Rounds")
+lblRounds = NodePath("Sway/Rounds/Count")
 nodScreen = NodePath("Sway/Screen")
 
 [node name="Sway" type="Node3D" parent="."]
@@ -126,7 +128,7 @@ nodScreen = NodePath("Sway/Screen")
 [node name="Shell" type="Node3D" parent="Sway"]
 script = ExtResource("2")
 strModelId = "mech/junker/cockpit"
-dicAttach = Dictionary[NodePath, String]({NodePath("../Speed"): "GaugeSpeed", NodePath("../Height"): "GaugeHeight", NodePath("../Fuel"): "GaugeFuel", NodePath("../Energy"): "GaugeEnergy", NodePath("../Compass"): "GaugeCompass", NodePath("../Armour"): "GaugeArmour", NodePath("../Screen/Fold"): "ScreenMission", NodePath("../Screen/Line"): "GaugeStatus"})
+dicAttach = Dictionary[NodePath, String]({NodePath("../Speed"): "GaugeSpeed", NodePath("../Height"): "GaugeHeight", NodePath("../Fuel"): "GaugeFuel", NodePath("../Energy"): "GaugeEnergy", NodePath("../Compass"): "GaugeCompass", NodePath("../Armour"): "GaugeArmour", NodePath("../Rounds"): "GaugeRounds", NodePath("../Screen/Fold"): "ScreenMission", NodePath("../Screen/Line"): "GaugeStatus"})
 
 [node name="Dashboard" type="MeshInstance3D" parent="Sway/Shell"]
 transform = Transform3D(1.5, 0, 0, 0, 0.19919, 0.02, 0, -0.115, 0.034641, 0, -0.41, -0.8)
@@ -234,6 +236,30 @@ transform = Transform3D(0.85, 0, 0, 0, 0.73612, 0.425, 0, -0.425, 0.73612, 0.52,
 [node name="Armour" parent="Sway" instance=ExtResource("4")]
 transform = Transform3D(0.85, 0, 0, 0, 0.73612, 0.425, 0, -0.425, 0.73612, -0.52, -0.46228, -0.73056)
 fltLow = 0.3
+
+[node name="Rounds" type="Node3D" parent="Sway"]
+transform = Transform3D(0.85, 0, 0, 0, 0.73612, 0.425, 0, -0.425, 0.73612, 0.52, -0.46228, -0.73056)
+visible = false
+
+[node name="Back" type="MeshInstance3D" parent="Sway/Rounds"]
+transform = Transform3D(0.28, 0, 0, 0, 0.05, 0, 0, 0, 0.012, 0, 0, -0.004)
+mesh = SubResource("darkbox")
+
+[node name="Title" type="Label3D" parent="Sway/Rounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.056, 0.003)
+pixel_size = 0.00025
+modulate = Color(1, 0.82, 0.5, 1)
+text = "ROUNDS"
+font_size = 72
+outline_size = 0
+
+[node name="Count" type="Label3D" parent="Sway/Rounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
+pixel_size = 0.00045
+modulate = Color(1, 0.6, 0.15, 1)
+text = ""
+font_size = 72
+outline_size = 0
 
 [node name="Title" parent="Sway/Fuel" index="5"]
 text = "FUEL"

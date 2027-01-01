@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/model_override/model_slot.gd" id="slot"]
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.42, 0.42, 0.42, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.2, 0.2, 0.2, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="greybox"]
+material = SubResource("grey")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="darkbox"]
+material = SubResource("dark")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="darkrod"]
+material = SubResource("dark")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="greyrod"]
+material = SubResource("grey")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 20
+rings = 1
+
+[node name="RocketLauncher" type="Node3D"]
+script = ExtResource("slot")
+strModelId = "weapon/rocket_launcher"
+
+[node name="Grip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("darkbox")
+
+[node name="Box" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.9, 0, 0, -1.4)
+mesh = SubResource("greybox")
+
+[node name="Tube1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.42, 0, 0, 0, 0, -0.42, 0, 2.6, 0, -0.24, -0.24, -1.5)
+mesh = SubResource("darkrod")
+
+[node name="Tube2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.42, 0, 0, 0, 0, -0.42, 0, 2.6, 0, 0.24, -0.24, -1.5)
+mesh = SubResource("darkrod")
+
+[node name="Tube3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.42, 0, 0, 0, 0, -0.42, 0, 2.6, 0, -0.24, 0.24, -1.5)
+mesh = SubResource("darkrod")
+
+[node name="Tube4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.42, 0, 0, 0, 0, -0.42, 0, 2.6, 0, 0.24, 0.24, -1.5)
+mesh = SubResource("darkrod")
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.9)

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3]
+
+[ext_resource type="Script" path="res://game/hangar/upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+strId = "feet"
+strName = "HEAVY FEET"
+strText = "Landings crush bugs 1.5 m further out, and each bug you crush gives more fuel."
+intPriceArray = Array[int]([50, 90])
+dicAdd = Dictionary[String, float]({"fltStompSize": 1.5, "fltCrushFuel": 0.03})

@@ -3,6 +3,7 @@ extends SceneTree
 ## Prints kills, damage taken and fuel for each, to see which way of fighting the numbers reward. They play worse than a person, so only compare one run with
 ## another. Run: godot --headless --fixed-fps 60 --path . -s tools/fight_compare.gd
 ## Add "-- --crush=0 --stomp=4 --dive=0" to try other values of fltCrushFuel, fltStompSize and fltDiveSpeed. Those three are how it was before there were dives.
+## "--gun=scattergun" gives both arms another gun from game/weapons/.
 
 class FlatGround extends Ground:
 	func get_height(_fltX: float, _fltZ: float) -> float:
@@ -55,6 +56,9 @@ func _run() -> void:
 			_nodMech.resStats.fltStompSize = float(strOption.trim_prefix("--stomp="))
 		elif strOption.begins_with("--dive="):
 			_nodMech.resStats.fltDiveSpeed = float(strOption.trim_prefix("--dive="))
+		elif strOption.begins_with("--gun="):
+			for nodGun: GunArm in [_nodMech.nodArms.nodGunLeft, _nodMech.nodArms.nodGunRight]:
+				nodGun.fit(load("res://game/weapons/%s.tres" % strOption.trim_prefix("--gun=")) as GunStats)
 	_nodMech.nodArmour.hurt.connect(func(objHit: Hit) -> void:
 		_fltDamage += objHit.fltDamage
 		_nodMech.nodArmour.mend()) # Never lost, so that both fight equally long.

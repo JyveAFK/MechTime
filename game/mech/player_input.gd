@@ -7,6 +7,8 @@ extends Node
 signal screen_asked
 signal use_asked
 signal launch_asked
+## Up, down, left or right in the hangar: y = 1 is down. Only while the player doesn't steer.
+signal menu_asked(vc2Way: Vector2i)
 
 @export var nodMech: Mech
 ## Radians for each pixel the mouse moves.
@@ -74,6 +76,10 @@ func _process(fltDelta: float) -> void:
 	var vc2Look: Vector2 = Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	_look(vc2Look * vc2Look.length() * fltStickTurn * fltDelta) # Squared, so that small moves aim finely.
 	if not bolPlaying:
+		var vc2Way: Vector2i = Vector2i(int(Input.is_action_just_pressed("menu_right")) - int(Input.is_action_just_pressed("menu_left")),
+				int(Input.is_action_just_pressed("menu_down")) - int(Input.is_action_just_pressed("menu_up")))
+		if vc2Way != Vector2i.ZERO:
+			menu_asked.emit(vc2Way)
 		return
 	var vc2Move: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if Input.is_action_pressed("walk"):
