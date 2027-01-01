@@ -74,7 +74,7 @@ func _step_crane(nodCrane: CraneArm, bolLeft: bool, bolHeld: bool, vc3Goal: Vect
 	if not bolStruck and nodCrane.intState == CraneArm.State.STRIKE:
 		swung.emit(bolLeft, nodCrane.bolPowered)
 	for objHit: Hit in objHitArray:
-		nodMech.nodBattle.deal(objHit)
+		nodMech.crush(objHit)
 	if not objHitArray.is_empty():
 		fist_landed.emit(bolLeft, nodCrane.bolPowered)
 

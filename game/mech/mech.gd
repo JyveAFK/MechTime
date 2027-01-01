@@ -9,6 +9,8 @@ signal stepped(bolLeft: bool)
 ## It came down after a flight or fall, at this many metres per second.
 signal landed(fltSpeed: float)
 signal dashed(vc3Way: Vector3)
+## An insect died under its feet or fists.
+signal crushed(vc3Place: Vector3)
 ## It was put down somewhere, as good as new.
 signal started
 
@@ -23,6 +25,8 @@ signal started
 @export var nodHead: Node3D
 ## Holds the cockpit. At the same height as the head, but it doesn't turn up and down with it.
 @export var nodSeat: Node3D
+
+const _FLT_DIVE_TIME: float = 1.5 # The most seconds that a dive lasts.
 
 var objOrders: MechOrders = MechOrders.new()
 var objMover: GroundMover
@@ -47,6 +51,8 @@ var _bolBurntOut: bool = false # Ran dry with the jetpack held: it stays off unt
 var _vc2Dash: Vector2 = Vector2.ZERO
 var _fltDashLeft: float = 0.0
 var _fltDashWait: float = 0.0
+var _vc3Dive: Vector3 = Vector3.ZERO # The way it dives. Zero = it doesn't.
+var _fltDiveLeft: float = 0.0
 var _fltEnergyWait: float = 0.0 # Seconds until the energy comes back.
 var _fltStride: float = 0.0 # Metres walked since the last step.
 var _bolLeft: bool = false
@@ -64,6 +70,7 @@ func start(vc2Place: Vector2, vc2Look: Vector2, bolMoving: bool) -> void:
 	objOrders.let_go()
 	objOrders.fltYaw = atan2(-vc2Look.x, -vc2Look.y)
 	objOrders.fltPitch = 0.0
+	_vc3Dive = Vector3.ZERO
 	bolHeld = false
 	fltEjected = 0.0
 	fltFuel = 1.0
@@ -98,6 +105,7 @@ func hold(vc3Feet: Vector3) -> void:
 func carry() -> void:
 	bolHeld = true
 	bolJetOn = false
+	_vc3Dive = Vector3.ZERO
 	_fltDashLeft = 0.0
 	objOrders.let_go()
 	vc3Held = objMover.vc3Position
@@ -166,6 +174,13 @@ func step(fltDelta: float) -> void:
 	elif not objMover.bolOnGround and vc2Move != Vector2.ZERO:
 		# Falling can turn it, but not slow it down.
 		vc2Wanted = vc2Move * maxf(Vector2(objMover.vc3Velocity.x, objMover.vc3Velocity.z).length(), resStats.fltJogSpeed)
+	if _vc3Dive != Vector3.ZERO:
+		_fltDiveLeft -= fltDelta
+		if bolJetOn or _fltDiveLeft <= 0.0:
+			_vc3Dive = Vector3.ZERO # The jetpack breaks it off.
+		else:
+			objMover.vc3Velocity = _vc3Dive * resStats.fltDiveSpeed
+			vc2Wanted = Vector2(objMover.vc3Velocity.x, objMover.vc3Velocity.z)
 	var bolFlew: bool = not objMover.bolOnGround
 	var fltFall: float = -objMover.vc3Velocity.y
 	objMover.step(vc2Wanted, fltPush, fltDelta)
@@ -174,6 +189,9 @@ func step(fltDelta: float) -> void:
 	if objMover.bolOnGround:
 		if bolFlew:
 			_fltStride = 0.0
+			if _vc3Dive != Vector3.ZERO:
+				_vc3Dive = Vector3.ZERO
+				objMover.vc3Velocity *= resStats.fltDiveKeep
 			landed.emit(maxf(fltFall, 0.0))
 			_stomp(fltFall)
 		_count_steps()
@@ -209,7 +227,17 @@ func _stomp(fltFall: float) -> void:
 		if objHit.nodBody != null:
 			objHit.vc3Way = -objHit.vc3Normal
 			objHit.fltDamage = resStats.fltStompDamage
-			nodBattle.deal(objHit)
+			crush(objHit)
+
+
+## Deals a blow with its feet or fists. An insect that dies of it gives fuel.
+func crush(objHit: Hit) -> void:
+	var nodHit: Armour = Armour.of(objHit.nodBody)
+	var bolAlive: bool = nodHit != null and nodHit.bolFlesh and nodHit.fltLeft > 0.0
+	nodBattle.deal(objHit)
+	if bolAlive and nodHit.fltLeft <= 0.0:
+		fltFuel = minf(fltFuel + resStats.fltCrushFuel, 1.0)
+		crushed.emit(objHit.nodBody.global_position)
 
 
 func _fill_energy(fltDelta: float) -> void:
@@ -249,11 +277,30 @@ func _start_dash(vc2Move: Vector2, fltDelta: float) -> void:
 	if _fltDashWait > 0.0 or fltFuel < resStats.fltDashFuel:
 		return
 	fltFuel -= resStats.fltDashFuel
+	if resStats.fltDiveSpeed > 0.0 and not objMover.bolOnGround and objOrders.fltPitch < -deg_to_rad(resStats.fltDiveAngle):
+		_start_dive()
+		return
 	_vc2Dash = vc2Move.normalized() if vc2Move != Vector2.ZERO else Vector2.UP.rotated(-objOrders.fltYaw)
 	_fltDashLeft = resStats.fltDashTime
 	_fltDashWait = resStats.fltDashWait
 	objMover.vc3Velocity.y = maxf(objMover.vc3Velocity.y, 0.0) # A dash in the air breaks the fall.
 	dashed.emit(Vector3(_vc2Dash.x, 0.0, _vc2Dash.y))
+
+
+## Down to the place that the pilot looks at, feet first. The jetpack has to be pressed again to break it off.
+func _start_dive() -> void:
+	var vc3To: Vector3 = Basis.from_euler(Vector3(objOrders.fltPitch, objOrders.fltYaw, 0.0)) * Vector3.FORWARD
+	if nodArms != null and nodArms.objLook != null:
+		vc3To = nodArms.objLook.vc3Place - objMover.vc3Position
+	vc3To.y = minf(vc3To.y, -1.0)
+	_vc3Dive = vc3To.normalized()
+	_fltDiveLeft = _FLT_DIVE_TIME
+	_fltDashWait = resStats.fltDashWait
+	_fltDashLeft = 0.0
+	_bolJetHeld = true
+	_bolBurntOut = true
+	bolJetOn = false
+	dashed.emit(_vc3Dive)
 
 
 func _count_steps() -> void:

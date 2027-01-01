@@ -93,6 +93,8 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
   `godot --headless --fixed-fps 60 --path . -s tools/mission_test.gd`
 - `mission_run.gd`: a simple pilot plays the whole mission in the real valley, and prints how it goes. Takes under a minute. Run it after a change to the mission, the insects' or
   the mech's numbers. `godot --headless --fixed-fps 60 --path . -s tools/mission_run.gd`
+- `fight_compare.gd`: two simple pilots fight the same insects, one backing away and one diving in and out, and it prints what each gets out of it. Takes half a minute. Run it after a change to
+  the numbers of the insects, the jetpack, punches or dives. `godot --headless --fixed-fps 60 --path . -s tools/fight_compare.gd`
 - `mission_shots.gd`: saves pictures of the mission's steps on plain ground (needs a display). Takes two minutes without a graphics card.
 - `insect_shots.gd`: saves pictures of insects, a nest and a damaged mech on plain ground (needs a display). Takes a minute without a graphics card.
 - `combat_shots.gd`: saves pictures of guns, punches and blasts on plain ground (needs a display). Takes a minute without a graphics card.
