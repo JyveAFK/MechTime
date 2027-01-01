@@ -56,6 +56,19 @@ func _run() -> void:
 	nodMission.ask_screen()
 	await create_timer(0.6).timeout
 	await _save("mission_briefing")
+	nodMission.nodHangar.objCampaign.intScrap = 130
+	nodMission.nodHangar.objCampaign.dicSteps = {"plating": 2, "tank": 1}
+	nodMission.nodHangar.objCampaign.strGunArray = ["rocket_launcher", "scattergun"]
+	nodMission.nodHangar.objCampaign.strGunLeft = "scattergun"
+	nodMission.nodHangar.objCampaign.strGunRight = "rocket_launcher"
+	nodMission.nodHangar.objCampaign.fltDamage = 40.0
+	nodMission.nodHangar.fit_out()
+	nodMission.nodHangar.set_armour()
+	nodMission.ask_screen()
+	nodMission.ask_menu(Vector2i.DOWN)
+	await _save("mission_hangar")
+	nodMission.ask_screen() # Folds it away,
+	nodMission.ask_screen() # and back to the briefing.
 	nodMission.ask_use()
 	nodMission.ask_launch()
 	await create_timer(1.2).timeout

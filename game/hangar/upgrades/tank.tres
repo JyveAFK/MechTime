@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3]
+
+[ext_resource type="Script" path="res://game/hangar/upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+strId = "tank"
+strName = "BIGGER TANK"
+strText = "1.5 seconds more flight from a full tank."
+intPriceArray = Array[int]([40, 70, 100])
+dicAdd = Dictionary[String, float]({"fltFlightTime": 1.5})

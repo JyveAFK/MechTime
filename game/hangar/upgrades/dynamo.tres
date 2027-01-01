@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Upgrade" format=3]
+
+[ext_resource type="Script" path="res://game/hangar/upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+strId = "dynamo"
+strName = "DYNAMO"
+strText = "An empty energy bar fills 1 second sooner."
+intPriceArray = Array[int]([40, 80])
+dicAdd = Dictionary[String, float]({"fltEnergyTime": -1.0})

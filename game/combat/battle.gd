@@ -28,7 +28,7 @@ class Shot:
 	var vc3Start: Vector3
 	var vc3Speed: Vector3
 	var fltLeft: float # Metres it still flies.
-	var fltDamage: float
+	var resGun: GunStats
 
 var _objShotArray: Array[Shot] = []
 var _shpBall: SphereShape3D = SphereShape3D.new()
@@ -96,8 +96,7 @@ func find_way_out(vc3Feet: Vector3, fltRadius: float, fltHeight: float) -> Vecto
 func fire(vc3Back: Vector3, vc3Muzzle: Vector3, vc3Way: Vector3, resGun: GunStats) -> void:
 	var objNear: Hit = find_hit(vc3Back, vc3Muzzle)
 	if objNear != null:
-		objNear.fltDamage = resGun.fltDamage
-		deal(objNear)
+		_land(objNear, resGun)
 		return
 	if _objShotArray.size() >= _INT_MOST_SHOTS:
 		return
@@ -107,8 +106,26 @@ func fire(vc3Back: Vector3, vc3Muzzle: Vector3, vc3Way: Vector3, resGun: GunStat
 	objShot.vc3Start = vc3Muzzle
 	objShot.vc3Speed = vc3Way * resGun.fltShotSpeed
 	objShot.fltLeft = resGun.fltRange
-	objShot.fltDamage = resGun.fltDamage
+	objShot.resGun = resGun
 	_objShotArray.append(objShot)
+
+
+## A shot of this gun hits something.
+func _land(objHit: Hit, resGun: GunStats) -> void:
+	objHit.fltDamage = resGun.fltDamage
+	deal(objHit)
+	if resGun.fltBlast <= 0.0:
+		return
+	nodEffects.show_blast(objHit.vc3Place)
+	for objNear: Hit in find_touched(objHit.vc3Place, resGun.fltBlast):
+		if objNear.nodBody == objHit.nodBody or Armour.of(objNear.nodBody) == null:
+			continue
+		var vc3To: Vector3 = objNear.nodBody.global_position - objHit.vc3Place
+		objNear.vc3Place = objNear.nodBody.global_position + Vector3.UP
+		objNear.vc3Way = vc3To.normalized()
+		objNear.vc3Normal = Vector3.UP
+		objNear.fltDamage = resGun.fltDamage * lerpf(1.0, 0.4, clampf(vc3To.length() / resGun.fltBlast, 0.0, 1.0))
+		deal(objNear)
 
 
 ## The one place where damage is done.
@@ -137,8 +154,7 @@ func _physics_process(fltDelta: float) -> void:
 		objShot.fltLeft -= objShot.vc3Speed.length() * fltDelta
 		if objHit != null:
 			_objShotArray.remove_at(intShot)
-			objHit.fltDamage = objShot.fltDamage
-			deal(objHit)
+			_land(objHit, objShot.resGun)
 
 
 func _process(_fltDelta: float) -> void:

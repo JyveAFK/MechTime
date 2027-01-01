@@ -10,10 +10,18 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
   `DIC_SWITCHES`, which gives it a key in the main scene.
 - `props/fuel_drum.tscn`, `props/extraction_pad.tscn`: `ModelSlot`s with their grey placeholders.
 
+**`hangar/`**
+
+- `hangar.gd` (`Hangar`): what happens between missions: repairs, upgrades, guns, and giving the mech its numbers. What is for sale is in the lists on the `Hangar` node in
+  `main.tscn`. **To add an upgrade:** a new `.tres` in `upgrades/` and a place in that list; no code.
+- `campaign.gd` (`Campaign`): what is kept between missions, and saving it. The file is `user://campaign.cfg`, set in `main.gd`; the tools never use it.
+- `upgrade.gd` (`Upgrade`) + `upgrades/*.tres`: **every price and number of the upgrades**.
+- `hangar_screen.gd` (`HangarScreen`): the hangar's page on the cockpit's screen. Its labels are in `mission_screen.tscn`.
+
 **`mission/`**
 
 - `mission_one.tres` + `mission_plan.gd` (`MissionPlan`): **every text and number of the mission**: briefing, drop, insects on the way back, carrier, ejection.
-- `mission.gd` (`Mission`): the steps from briefing to result, and what each asks of the mech, the carrier and the cockpit's screen. Its `Stage` says where it is.
+- `mission.gd` (`Mission`): the steps from briefing to result, when the hangar is open, and what each asks of the mech, the carrier and the cockpit's screen. Its `Stage` says where it is.
 - `carrier.tscn` + `carrier.gd` (`Carrier`): the flying carrier: holds the mech, flies off, comes to fetch it.
 - `scrap_field.gd` (`ScrapField`): all small scrap: heaps, what insects and nests leave, and collecting it. The heaps stand under `Heaps` in `main.tscn`: only their x
   and z count. `scrap.tscn`: one piece.
@@ -38,7 +46,7 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
 
 **`weapons/`**
 
-- `autocannon.tres` + `gun_stats.gd` (`GunStats`): **every number of the gun**. `autocannon.tscn`: its model.
+- `autocannon.tres`, `scattergun.tres`, `rocket_launcher.tres` + `gun_stats.gd` (`GunStats`): **every number of the guns**, their prices too. Each has a `.tscn` with its model.
 
 **`mech/`**
 
@@ -56,13 +64,13 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
 **`mech/arms/`**
 
 - `junker_arms.tscn` + `mech_arms.gd` (`MechArms`): the four arms: what the pilot looks at, turning the guns there a little late, and firing and punching as ordered.
-- `gun_arm.gd` (`GunArm`): one arm with a gun. `crane_arm.gd` (`CraneArm`): one punching arm, with its shoulder, elbow and fist.
+- `gun_arm.gd` (`GunArm`): one arm with a gun, and the rounds in it. `fit()` gives it another. `crane_arm.gd` (`CraneArm`): one punching arm, with its shoulder, elbow and fist.
 - `crosshair.tscn` + `crosshair.gd` (`Crosshair`): the ring where you look and the dot where the guns point. Drawn by `crosshair.gdshader`.
 
 **`mech/cockpit/`**
 
 - `cockpit.tscn` + `cockpit.gd` (`Cockpit`): the room round the player's eyes: sways with the mech's weight (its numbers are in the inspector) and feeds the gauges.
-- `mission_screen.tscn` + `mission_screen.gd` (`MissionScreen`): the screen that folds down for the briefing and the result, and the line of text on the dashboard.
+- `mission_screen.tscn` + `mission_screen.gd` (`MissionScreen`): the screen that folds down for the briefing, the hangar and the result, and the line of text on the dashboard.
   `mission_map.gd` (`MissionMap`): the map on it.
 - `cockpit_damage.gd` (`CockpitDamage`): the red light where you are hit, cracks (`crack.gdshader`), sparks, smoke and gauges that drop out.
 - `dial.tscn` (`CockpitDial`), `bar.tscn` (`CockpitBar`), `compass.tscn` (`CockpitCompass`): the gauges, each with its script.
@@ -91,6 +99,8 @@ Where things are. The game: [DESIGN.md](DESIGN.md). What gets built when: [PLAN.
   `mech/damage/` or `mech/cockpit/`. `godot --headless --fixed-fps 60 --path . -s tools/insect_test.gd`
 - `mission_test.gd`: the mission's steps, buttons, scrap and losing the mech, on flat ground. Takes seconds. Run it after a change to `mission/` or `main.tscn`.
   `godot --headless --fixed-fps 60 --path . -s tools/mission_test.gd`
+- `hangar_test.gd`: prices, repairs, upgrades, guns, saving, and how the new guns shoot. Takes seconds. Run it after a change to `hangar/` or `weapons/`.
+  `godot --headless --fixed-fps 60 --path . -s tools/hangar_test.gd`
 - `mission_run.gd`: a simple pilot plays the whole mission in the real valley, and prints how it goes. Takes under a minute. Run it after a change to the mission, the insects' or
   the mech's numbers. `godot --headless --fixed-fps 60 --path . -s tools/mission_run.gd`
 - `fight_compare.gd`: two simple pilots fight the same insects, one backing away and one diving in and out, and it prints what each gets out of it. Takes half a minute. Run it after a change to
@@ -121,12 +131,14 @@ instead of the placeholder. Git ignores the whole folder.
 | --- | --- | --- |
 | `prop/fuel_drum` | `game/props/fuel_drum.tscn` | 2 m tall, 1.5 m across, origin at the base |
 | `prop/extraction_pad` | `game/props/extraction_pad.tscn` | 40 m across, 0.2 m tall, origin at the base. Keep it flat: feet stand on the ground under it |
-| `mech/junker/cockpit` | `game/mech/cockpit/cockpit.tscn` | 1.8 m wide, 1.9 m tall. Its origin is the pilot's **eyes**, not the base. Empties called `GaugeSpeed`, `GaugeHeight`, `GaugeFuel`, `GaugeEnergy`, `GaugeArmour` and `GaugeCompass`, facing +Z, move the gauges to where you want them. `GaugeStatus` does so for the line of text, and `ScreenMission` for the screen: it is the middle of its upper edge |
+| `mech/junker/cockpit` | `game/mech/cockpit/cockpit.tscn` | 1.8 m wide, 1.9 m tall. Its origin is the pilot's **eyes**, not the base. Empties called `GaugeSpeed`, `GaugeHeight`, `GaugeFuel`, `GaugeEnergy`, `GaugeArmour`, `GaugeRounds` and `GaugeCompass`, facing +Z, move the gauges to where you want them. `GaugeStatus` does so for the line of text, and `ScreenMission` for the screen: it is the middle of its upper edge |
 | `mech/junker/arm_left`, `arm_right` | `game/mech/arms/junker_arms.tscn` | 2.3 m long. Its origin is the **shoulder**, and it points to -Z. An empty called `Hand` says where the gun goes |
 | `mech/junker/crane_left_upper`, `crane_right_upper` | the same | 6.5 m from the shoulder (origin) to the elbow, along -Z |
 | `mech/junker/crane_left_lower`, `crane_right_lower` | the same | 7.5 m from the elbow (origin) to the wrist, along -Z. Other lengths: `fltUpper` and `fltLower` on the crane |
 | `mech/junker/crane_left_fist`, `crane_right_fist` | the same | About 2.5 m. Its origin is the wrist |
 | `weapon/autocannon` | `game/weapons/autocannon.tscn` | 4 m long, along -Z. Its origin is where the hand holds it. An empty called `Muzzle` is where shots come out |
+| `weapon/scattergun` | `game/weapons/scattergun.tscn` | 3.2 m long, otherwise like the autocannon |
+| `weapon/rocket_launcher` | `game/weapons/rocket_launcher.tscn` | 2.9 m long, otherwise like the autocannon |
 | `insect/swarmer` | `game/insects/swarmer.tscn` | About 4.5 m long and 2.5 m tall, facing -Z, origin at the base. If it has an animation, choose the walk in the dock; the game sets its pace |
 | `insect/nest` | `game/insects/insect_nest.tscn` | 11 m across, 10 m tall, origin at the base. Put some of it below the origin, as the ground slopes |
 | `prop/carrier` | `game/mission/carrier.tscn` | 34 m long, 56 m wide with its rotors, facing -Z. Its origin is where the feet of the mech are that hangs in it, 20 m under the roof. Leave the front and the bottom open |

@@ -68,7 +68,14 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 - With the energy bar empty you can always still punch.
 - The first gun, the autocannon, uses a little energy for each shot. When the bar is empty the guns wait until a fifth of it is back.
 - A powered punch waits for as long as the button is held, so you can fly in with it ready. The fist glows blue when it has its energy.
-- Some guns use ammunition instead of energy, so the choice of weapon changes how you use the bars.
+- Some guns use ammunition instead of energy, so the choice of weapon changes how you use the bars. Each arm can hold another gun:
+
+| Gun | Price | Good at | Uses |
+| --- | --- | --- | --- |
+| Autocannon | comes with the mech | every distance | energy |
+| Scattergun | 60 | close by, so after a dive | energy |
+| Rockets | 90 | groups and nests | 16 rounds for each arm and mission |
+
 - A red light in the cockpit shows which side a hit came from.
 - Inside the cockpit: cracked glass at 60% armour, sparks at 40%, flickering screens and smoke at 20%.
 - Upgrades can be seen on the mech: bolted-on plates, and weapons taken from what you killed.
@@ -126,6 +133,10 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 **Suggested**
 
 - Small scrap comes to the mech from 17 m away. It lies in heaps, a little off the shortest way, and is left by every insect (1 piece) and nest (12): insects eat metal.
+- The hangar (stage 6) is a page on the cockpit's own screen while you hang in the carrier, as a menu over the picture doesn't work in VR.
+- Damage stays from one mission to the next. A repair costs half a scrap for each point of armour. The crew mends the mech up to half its armour for free, so nobody gets stuck.
+- Bringing a mission home pays 40 scrap on top of what you collected. Losing the mech costs that reward and the repair; the scrap you collected is kept.
+- Five upgrades in steps: armour plates, a bigger tank, a faster fuel pump, a faster dynamo, and heavier feet for diving. A gun is bought once, for both arms. All of it together costs 920 scrap.
 - The sky crane is loud and draws enemies for about 30 seconds. You get three tags per mission, so you have to choose.
 - Big parts count only when you bring them to extraction, and they make the jetpack burn more fuel.
 - A mech without crane arms can drag a big part, slowly, with both guns lowered.
@@ -137,8 +148,8 @@ costly, but your own mech can be salvaged if you reach it quickly enough.
 
 **Suggested**
 
-- You see the ejection: you are thrown up out of the cockpit, over your burning mech. Until stage 9 you then hang in the carrier again and the mission starts over, without
-  the briefing.
+- You see the ejection: you are thrown up out of the cockpit, over your burning mech. Until stage 9 you then hang in the carrier again, with half your armour and the hangar open, and the
+  mission starts over, without the briefing.
 - Enemies strip the wreck while you are away. A clock shows how long is left, and the repair gets dearer as it runs.
 - If you are too late, you may meet an enemy who carries your parts.
 - The backup mech is slow, ugly and barely armed. It has one crane arm, so that it can haul parts home. It is free, so you can never be stuck

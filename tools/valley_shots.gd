@@ -26,6 +26,7 @@ func _run() -> void:
 		if strOption.begins_with("--only="):
 			strOnlyArray = strOption.trim_prefix("--only=").split(",")
 	var nodMain: Node = (load("res://game/main.tscn") as PackedScene).instantiate()
+	nodMain.set("strSaveFile", "") # Never the player's own campaign.
 	root.add_child(nodMain)
 	var nodTerrain: NoiseTerrain = nodMain.get("nodTerrain") as NoiseTerrain
 	var nodMech: Mech = nodMain.get("nodMech") as Mech
