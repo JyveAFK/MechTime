@@ -62,6 +62,9 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 
 - A short hop or dash costs little fuel and a long flight empties the tank, so the jetpack is fun at any fuel level.
 - Landing on insects squashes them (built in stage 4).
+- Going in has to pay, or backing away while shooting is the best way to fight, as it was when Jyve first played the mission. So a dash in the air while looking down is a **dive** to
+  the place under the crosshair, and every insect crushed by feet or fists gives back 15% of the tank and leaves 3 pieces of scrap, not 1. Diving kills faster than backing away, and
+  costs more armour.
 - With the energy bar empty you can always still punch.
 - The first gun, the autocannon, uses a little energy for each shot. When the bar is empty the guns wait until a fifth of it is back.
 - A powered punch waits for as long as the button is held, so you can fly in with it ready. The fist glows blue when it has its energy.
@@ -81,7 +84,7 @@ agreed until Jyve says so. All numbers are suggestions, to be tuned by playing.
 | Jog, and look or aim (suggested) | Left stick, right stick | WASD, mouse |
 | Walk slowly (suggested) | Left stick part of the way | Ctrl |
 | Jetpack: hold to fly (suggested) | A | Space |
-| Dash (suggested) | B | Shift |
+| Dash, or dive when in the air and looking down (suggested) | B | Shift |
 | Shield (suggested) | X | F |
 | Grab, tag or use (suggested) | Y | R |
 | Briefing and map screen (suggested) | View button | Tab |

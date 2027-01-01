@@ -54,6 +54,7 @@ func _run() -> void:
 	_nodSwarm.bolRunning = true
 	await _test_nest()
 	await _test_one()
+	await _test_dive()
 	await _test_swarm()
 	await _test_cliff()
 	await _test_damage()
@@ -139,6 +140,44 @@ func _test_one() -> void:
 	_nodMech.objMover.bolOnGround = false
 	await _wait(1.5)
 	_check("landing on it squashes it", nodInsect.intState == Insect.State.DEAD, "state %d" % nodInsect.intState)
+
+
+## Up in the air, looking at an insect that keeps still, 20 m ahead on the ground.
+func _rise_over_one(fltHeight: float = 15.0) -> Insect:
+	await _reset(false)
+	var nodInsect: Insect = _nodSwarm.send(Vector2(0.0, -20.0), Vector3(0.0, 0.0, -20.0), null)
+	await _wait(1.0)
+	nodInsect.intState = Insect.State.LAND
+	nodInsect._fltTime = -100.0
+	_nodMech.objMover.vc3Position.y = fltHeight
+	_nodMech.objMover.bolOnGround = false
+	_nodMech.objOrders.fltPitch = -atan2(fltHeight + 7.0, 20.0)
+	_nodMech.fltFuel = 0.5
+	await _wait(0.05)
+	return nodInsect
+
+
+func _test_dive() -> void:
+	var intCrushed: Array[int] = [0]
+	_nodMech.crushed.connect(func(_vc3Place: Vector3) -> void: intCrushed[0] += 1)
+	var nodInsect: Insect = await _rise_over_one()
+	_nodMech.objOrders.bolDash = true
+	await _wait(0.7)
+	_check("a dash in the air, looking down, dives onto it", nodInsect.intState == Insect.State.DEAD and _nodMech.objMover.bolOnGround and intCrushed[0] == 1, "at %s" % _nodMech.objMover.vc3Position)
+	_check("and it gives its fuel", _nodMech.fltFuel > 0.5 - _nodMech.resStats.fltDashFuel + _nodMech.resStats.fltCrushFuel - 0.01, "%.2f" % _nodMech.fltFuel)
+	nodInsect = await _rise_over_one(60.0)
+	_nodMech.objOrders.bolDash = true
+	await _wait(0.1)
+	_nodMech.objOrders.bolJet = true
+	await _wait(0.5)
+	_nodMech.objOrders.bolJet = false
+	_check("the jetpack breaks off a dive", not _nodMech.objMover.bolOnGround and nodInsect.is_alive(), "%.0f m up" % _nodMech.objMover.vc3Position.y)
+	nodInsect = await _rise_over_one()
+	_nodMech.objOrders.fltPitch = 0.0
+	await _wait(0.05)
+	_nodMech.objOrders.bolDash = true
+	await _wait(0.2)
+	_check("looking ahead it is a dash, as before", _nodMech.objMover.vc3Position.y > 13.0 and nodInsect.is_alive(), "%.0f m up" % _nodMech.objMover.vc3Position.y)
 
 
 ## Seconds a mech lasts among all 40, up to 30. strHow: "still", "jogging" or "hovering".

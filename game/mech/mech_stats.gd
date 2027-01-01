@@ -15,7 +15,7 @@ extends Resource
 @export var fltArmour: float = 100.0
 ## Coming down faster than this, in metres per second, squashes the insects within fltStompSize metres.
 @export var fltStompSpeed: float = 6.0
-@export var fltStompSize: float = 4.0
+@export var fltStompSize: float = 7.0
 @export var fltStompDamage: float = 60.0
 
 @export_group("Jetpack")
@@ -42,6 +42,14 @@ extends Resource
 ## How fast it gets up to dash speed, in metres per second, each second.
 @export var fltDashGrip: float = 250.0
 
+@export_group("Dive")
+## A dash in the air while looking down is a dive, at this many metres per second, to the place under the crosshair. 0 = no dives.
+@export var fltDiveSpeed: float = 65.0
+## Looking down at least this many degrees.
+@export var fltDiveAngle: float = 12.0
+## The part of its speed along the ground that it keeps when it lands.
+@export_range(0.0, 1.0) var fltDiveKeep: float = 0.2
+
 @export_group("Fuel")
 ## Seconds of flight in a full tank.
 @export var fltFlightTime: float = 6.0
@@ -49,6 +57,8 @@ extends Resource
 @export var fltRefillTime: float = 25.0
 @export_range(0.0, 1.0) var fltHopFuel: float = 0.1
 @export_range(0.0, 1.0) var fltDashFuel: float = 0.1
+## What each insect killed with a fist or by landing on it gives back, so that going in pays for getting out. 0 = nothing.
+@export_range(0.0, 1.0) var fltCrushFuel: float = 0.15
 
 @export_group("Energy")
 ## Seconds that fill an empty bar, and seconds after its last use before that starts.

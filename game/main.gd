@@ -126,6 +126,6 @@ func _show_info() -> void:
 	for strSwitch: String in GraphicsSwitches.DIC_SWITCHES:
 		strText += "%d: %s %s   " % [intKey, GraphicsSwitches.DIC_SWITCHES[strSwitch], "on" if nodSwitches.get(strSwitch) else "off"]
 		intKey += 1
-	strText += "\nWASD and mouse, Ctrl: walk, Space: jetpack (tap to hop), Shift: dash\nMouse buttons: guns, Q and E: punch (hold for power), Tab: briefing and map, R: accept\nF3: hide this, F4: 40 insects at once, F5: next pad, Esc: free the mouse"
-	strText += "\nGamepad: sticks, A: jetpack, B: dash, triggers: guns, shoulder buttons: punch (hold for power), View: briefing and map, Y: accept"
+	strText += "\nWASD and mouse, Ctrl: walk, Space: jetpack (tap to hop), Shift: dash (in the air, looking down: dive)\nMouse buttons: guns, Q and E: punch (hold for power), Tab: briefing and map, R: accept\nF3: hide this, F4: 40 insects at once, F5: next pad, Esc: free the mouse"
+	strText += "\nGamepad: sticks, A: jetpack, B: dash or dive, triggers: guns, shoulder buttons: punch (hold for power), View: briefing and map, Y: accept"
 	lblInfo.text = strText

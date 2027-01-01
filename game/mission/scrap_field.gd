@@ -14,6 +14,8 @@ signal collected
 @export var intMost: int = 180
 @export var intHeapPieces: int = 7
 @export var intNestPieces: int = 12
+## What an insect leaves on top of its own piece when it is crushed rather than shot.
+@export var intCrushPieces: int = 2
 ## Metres from the middle of the mech at which pieces come to it.
 @export var fltReach: float = 17.0
 ## How fast they come, in metres per second, each second.

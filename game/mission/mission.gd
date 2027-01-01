@@ -49,6 +49,7 @@ func _ready() -> void:
 	nodMech.nodArmour.broke.connect(_on_mech_broke)
 	nodMech.landed.connect(func(_fltSpeed: float) -> void: _bolLanded = true)
 	nodSwarm.died.connect(func(nodInsect: Insect) -> void: nodScrap.drop(nodInsect.vc3Position, 1))
+	nodMech.crushed.connect(func(vc3Place: Vector3) -> void: nodScrap.drop(vc3Place, nodScrap.intCrushPieces))
 	for nodNest: InsectNest in nodNests.get_children():
 		nodNest.nodArmour.broke.connect(func(_objHit: Hit) -> void: nodScrap.drop(nodNest.global_position, nodScrap.intNestPieces))
 
